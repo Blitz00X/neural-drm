@@ -6,9 +6,19 @@ In one experiment, a model passed the prediction test on **all 512 maps** while 
 
 This research began with a question about embedding license checks in neural networks. It now studies how observations, prior knowledge and the scoring rule affect what a model can reproduce.
 
-[Original paper](NOTE.md) · [Transfer experiments](studies/transfer/README.md) · [Information experiments](studies/information/README.md) · [Six-phase decision study](studies/decision/README.md)
+[Original paper](NOTE.md) · [Transfer experiments](studies/transfer/README.md) · [Information experiments](studies/information/README.md) · [Six-phase decision study](studies/decision/README.md) · [Revisits and player utility](studies/revisits/README.md)
 
-> **Reading the scores.** A pass means the **imitating model** succeeded. Higher counts mean easier imitation. All experiments use synthetic systems. The December studies use mathematical models of terrain, with no commercial game or deployed DRM involved.
+> **Reading the scores.** A high observer score means easier prediction. A high player score means better playability. These studies use synthetic systems and public handwriting benchmarks. No commercial game or deployed DRM was tested.
+
+## What if the player comes back?
+
+On an unchanged tile, the previous display is already a prediction. If the display repeats 99% of the time, someone who remembers it has a 99% baseline. That still leaves open how much they know about unseen places.
+
+We also asked what display errors cost a player. In a controlled example two layouts have the same number of open tiles, the same 48-step trips and the same counts of incorrect openings and closures. With replanning, one gives **8.79% completion** and the other **99.59%**. The difference is whether a valid detour exists.
+
+![Matched routes and their completion rates](studies/revisits/routes.png)
+
+[Experiment and bounds](studies/revisits/README.md) · [Check the results](studies/revisits/REPRODUCE.md) · [Two directions to revisit later](studies/RESUME.md)
 
 ## What does a high score tell us?
 

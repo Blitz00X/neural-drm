@@ -1,5 +1,11 @@
 # Changelog
 
+## 12 December 2026 · Decisions, revisits and player utility
+
+- Published the six-phase decision study, including finite probability checks and two handwriting benchmarks.
+- Added a repeated-observation model, learned terrain, player navigation, replanning and matched-area controls.
+- Preserved two separate future research questions with references, first tests and stop criteria in studies/RESUME.md.
+
 ## 12 December 2026 · Research checkpoint
 
 - Added the session, spatial transfer and hidden-information studies, including raw measurements and reproducible figures.

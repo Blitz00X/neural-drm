@@ -1,0 +1,4 @@
+# Python 3.12. CPU training is optional for replaying the saved results.
+numpy==1.26.4
+pandas==2.1.4
+scipy==1.11.4

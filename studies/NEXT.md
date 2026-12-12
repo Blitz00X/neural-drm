@@ -1,6 +1,6 @@
 # Original decision-study proposal
 
-[Completed study and results](decision/README.md) · The text below preserves the proposal as it stood before the runs.
+[Completed study and results](decision/README.md) · The text below preserves the proposal as it stood before the runs. · [Open research directions](RESUME.md)
 
 ## Research checkpoint · 12 December 2026
 
