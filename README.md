@@ -6,7 +6,7 @@ In one experiment, a model passed the prediction test on **all 512 maps** while 
 
 This research began with a question about embedding license checks in neural networks. It now studies how observations, prior knowledge and the scoring rule affect what a model can reproduce.
 
-[Original paper](NOTE.md) · [Transfer experiments](studies/transfer/README.md) · [Information experiments](studies/information/README.md) · [Next experiment](#where-we-stopped)
+[Original paper](NOTE.md) · [Transfer experiments](studies/transfer/README.md) · [Information experiments](studies/information/README.md) · [Six-phase decision study](studies/decision/README.md)
 
 > **Reading the scores.** A pass means the **imitating model** succeeded. Higher counts mean easier imitation. All experiments use synthetic systems. The December studies use mathematical models of terrain, with no commercial game or deployed DRM involved.
 
@@ -43,15 +43,15 @@ The second comparison reuses the same paths and transformations with a different
 
 The [original Phase 0 guide](PHASE0.md) preserves the early experiments, run commands and publication context. The [claim ledger](CLAIMS.md) traces the November paper to its measurements.
 
-## Where we stopped
+## Equal information, different decisions
 
-**12 December 2026 · Exploratory follow-up complete · No peer review**
+Two systems revealed one bit about an eight-way target. Each flipped each bit 25% of the time. Yet the best single guess succeeded 25% of the time for A and 50% for B. With four guesses the ranking reversed.
 
-We stopped pursuing simple terrain transformations as a protection mechanism. The latest experiment changed how large the hidden features were. That leaves a sharper question open.
+![Same information, different decisions](studies/decision/choices.png)
 
-> If hidden information, physical magnitude, observation budget and task all stay fixed, can changing only the dependencies between features increase the minimum achievable prediction error?
+The [six-phase study](studies/decision/README.md) covers exact enumeration, dependency controls, repeated observations, neural estimates and two handwriting benchmarks. Pure linear rewiring at fixed rank showed no effect. The handwriting studies equalized observation counts, with no claim of equal information about the digit.
 
-The proposed next study would enumerate small systems, compare the best possible decisions under each observation and check that the fully informed baseline stays equally accurate. [Design notes and stopping criteria](studies/NEXT.md). No results for that study exist yet.
+[Original proposal](studies/NEXT.md) · [Decision study checks](studies/decision/README.md#reproduction)
 
 ## Check the evidence
 

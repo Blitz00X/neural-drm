@@ -1,0 +1,16 @@
+[
+  {
+    "task": "theory",
+    "model": "deepseek-v4-1-flash-1017",
+    "thinking": "max",
+    "host": "mistral",
+    "outcome": "finished"
+  },
+  {
+    "task": "applied",
+    "model": "deepseek-v4-1-flash-1017",
+    "thinking": "max",
+    "host": "mistral",
+    "outcome": "finished"
+  }
+]

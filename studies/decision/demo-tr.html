@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tek tahmin mi, dört aday mı?</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;max-width:900px;padding:30px 18px 60px;background:#f4f5ef;color:#172f42;font:17px/1.55 system-ui}
+h1,h2{font-family:Georgia,serif;line-height:1.1}h1{font-size:clamp(31px,5vw,50px);margin:15px 0}
+section{background:white;border:1px solid #dae3e2;border-radius:16px;padding:clamp(13px,3vw,26px);margin-top:20px}
+h2{margin:0 0 14px;font-size:26px}button{font:inherit;cursor:pointer;border-radius:6px;padding:5px 11px;background:#fff;color:#162e42;border:1px solid #bed2cf}
+button[aria-pressed=true]{background:#162e42;color:white}
+small{color:#425e70}#buttons{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0 14px}
+#bars{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+.panel{min-width:0;padding:10px;border-radius:9px;background:#f3f7f6}
+.rows{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin-top:10px}
+.cell{padding:5px 1px;background:white;border:2px solid transparent;border-radius:6px;text-align:center;font-size:clamp(12px,2vw,16px)}
+.cell.chosen{border-color:currentColor}.cell b{font-family:monospace;display:block;font-size:1.1em}
+output{display:block;padding-top:16px;font-weight:600}p{margin:12px 0}table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:16px}
+th,td{padding:9px 4px;border-bottom:1px solid #deebea;text-align:right}th:first-child,td:first-child{text-align:left}
+@media(max-width:650px){#bars{grid-template-columns:1fr}.cell{font-size:15px}table{font-size:14px}}
+</style></head>
+<body>
+<small>NEURAL DRM &nbsp; / &nbsp; FAZ 1–6 &nbsp; / &nbsp; 12 ARALIK 2026</small>
+<h1>Kaç cevap hakkın var?</h1>
+<p>Birinin aklından tuttuğu üç basamaklı ikili sayıyı bulmaya çalışıyorsun. Sekiz sayı eşit olasılıklı. Ekranda <b>000</b> gördün ama ekran bazen yanlış gösteriyor. A ve B ekranlarında her basamağın yanlış olma ihtimali aynı, %25.</p>
+<section>
+<h2>Aday sayını değiştir</h2>
+<p>Her kutuda gerçek sayının o olma ihtimalini görüyorsun. En olası adayları senin için seçtim. İçlerinden biri doğruysa kazanıyorsun.</p>
+<div id="buttons"></div><div id="bars"></div>
+<output id="verdict" aria-live="polite"></output>
+<p><small>Çerçeveli kutular seçilen adaylar. Eşit olasılıklı adaylardan hangisini seçtiğin toplamı değiştirmiyor. Başka bir sayı görseydin adayların yerleri değişir, en yüksek başarı ihtimali aynı kalırdı.</small></p>
+</section>
+<section><h2>İki ekran da nasıl 1 bit bilgi verebilir?</h2>
+<p>Başta sekiz olasılık var. Shannon belirsizliği 3 bit. A ekranında geriye eşit olasılıklı dört seçenek kalıyor. Her birini görmenin bilgi değeri 2 bit.</p>
+<p>B ekranında bir seçenek yarı yarıya olası. Onun bilgi değeri 1 bit. Diğer dört adayın her biri sekizde bir olasılıklı ve bilgi değeri 3 bit. Olasılıklarla ağırlıklandırınca ortalama yine 2 bit oluyor.</p>
+<p>İkisinde de belirsizlik 3 bitten 2 bite indi. Tek tahmin yapacaksan en büyük kutuyu, dört aday sunacaksan en büyük dört kutunun toplamını önemsiyorsun.</p></section>
+<section><h2>Aynı sayıyı tekrar okursan</h2>
+<p>Tabloda yalnızca son kararında tek cevap verebiliyorsun. Başarı, mümkün olan en iyi tahminin doğru çıkma ihtimali.</p>
+<table><tr><th>Koşul</th><th>A</th><th>B</th></tr>
+<tr><td>Tek okuma</td><td>%25</td><td>%50</td></tr>
+<tr><td>6 okuma, aynı hata</td><td>%25</td><td>%50</td></tr>
+<tr><td>6 okuma, bağımsız hatalar</td><td>%95,39</td><td>%97,45</td></tr>
+<tr><td>6 okuma, sayı da değişebiliyor</td><td>%62,42</td><td>%65,41</td></tr></table>
+<p><small>Son satırda her adımda %25 olasılıkla yeni sayı çekiliyor. Birden çok okumanın toplam bilgi miktarı eşit tutulmadı.</small></p>
+</section>
+<section><h2>El yazısında ne oldu?</h2>
+<p>1.797 rakamın her birinde 64 pikselin 32’sini gösterdik. Model üst veya alt yarıyı görünce %89,59, dama tahtası düzeninde görünce %96,02 doğruluğa ulaştı. Her desenle onun tamamlayıcısının ortalamasını aldık.</p>
+<p>Ayrı bir veri kümesindeki 3.498 kalem izinde sekiz konumdan dördünü verdik. İlk ya da son dört noktada %89,77, birer atlayarak verilen noktalarda %92,71 doğruluk ölçtük.</p>
+<p><b>Sınır</b> Bu iki gerçek veri deneyi aynı sayıda ölçümü kıyaslıyor. Tam 1 bit bilgi eşitliği ilk ekrandaki matematiksel örnek için geçerli. Bu çalışmada ticari DRM denenmedi.</p>
+</section>
+<script>
+const el=id=>document.getElementById(id),fmt=p=>'%'+(p*100).toLocaleString('tr-TR');
+const rows=[[2,2,2,0,2,0,0,0],[4,1,1,0,1,0,0,1]];
+function choose(k){
+ const out=[];
+ el('bars').replaceChildren();
+ for(const [i,row] of rows.entries()){
+  const ids=row.map((_,j)=>j).sort((a,b)=>row[b]-row[a]).slice(0,k);
+  const sum=ids.reduce((s,j)=>s+row[j],0)/8;
+  const panel=document.createElement('div');panel.className='panel';panel.style.color=i?'#a5451a':'#006b63';
+  panel.innerHTML='<strong>'+(i?'B':'A')+' ekranı · '+fmt(sum)+'</strong><div class="rows"></div>';
+  row.forEach((count,j)=>{
+   const cell=document.createElement('div');cell.className=ids.includes(j)?'cell chosen':'cell';
+   cell.innerHTML='<b>'+j.toString(2).padStart(3,'0')+'</b>'+fmt(count/8);
+   panel.lastElementChild.append(cell)
+  });
+  el('bars').append(panel);out.push(sum);
+ }
+ el('verdict').textContent=(out[0]===out[1]?'İkisi eşit.':(out[0]>out[1]?'A':'B')+' ekranı daha avantajlı.')+' Başarı farkı '+(Math.abs(out[0]-out[1])*100).toLocaleString('tr-TR')+' yüzde puan.';
+ [...el('buttons').children].forEach((b,i)=>b.setAttribute('aria-pressed',i===k-1));
+ return out;
+}
+for(let k=1;k<=8;k++){const b=document.createElement('button');b.textContent=k;b.setAttribute('aria-label',k+' aday');b.onclick=()=>choose(k);el('buttons').append(b)}
+choose(1)
+</script></body></html>

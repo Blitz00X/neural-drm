@@ -1,4 +1,8 @@
-# Research checkpoint · 12 December 2026
+# Original decision-study proposal
+
+[Completed study and results](decision/README.md) · The text below preserves the proposal as it stood before the runs.
+
+## Research checkpoint · 12 December 2026
 
 **Proposed only.** The last completed experiment varied the magnitude of a hidden feature. The next question is whether its *role* can change the best achievable score when magnitude stays fixed.
 
