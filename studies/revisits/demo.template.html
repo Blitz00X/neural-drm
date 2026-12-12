@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="LANG_PLACEHOLDER">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Neural DRM · 12.12.2026</title>
+<style>
+:root{--ink:#112e43;--paper:#f7f6f1;--line:#ced9dc;--soft:#e8eeee;--blue:#235b96;--rust:#a33f28;--green:#006f64;--muted:#485f6e}
+*{box-sizing:border-box}
+body{margin:0 auto;max-width:1040px;background:var(--paper);color:var(--ink);font:16px/1.55 system-ui,sans-serif;padding:26px 35px 64px}
+html[lang=en] [lang=tr],html[lang=tr] [lang=en]{display:none!important}
+header,.flex,.row,.line{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+header{font-size:.78rem;letter-spacing:.11em;font-weight:750;text-transform:uppercase}
+h1,h2,h3,p{margin:0 0 .68em}
+h1{font-size:clamp(2rem,5vw,3.6rem);letter-spacing:-.045em;line-height:1.05;max-width:870px;margin-top:36px}
+h2{font-size:clamp(1.47rem,3.3vw,2.18rem);line-height:1.14;letter-spacing:-.03em}
+h3{font-size:1.15rem;line-height:1.3}
+.intro{font-size:1.17rem;max-width:780px}
+p,footer{max-width:78ch}
+small,.sub,footer{color:var(--muted);font-size:.9rem}
+section{margin-top:38px;border-top:1px solid var(--line);padding-top:30px}
+.num{font:750 .78rem system-ui;color:var(--green);letter-spacing:.12em;margin-bottom:10px}
+.card{background:white;border:1px solid var(--line);border-radius:16px;padding:22px}
+.split,.control{display:grid;gap:16px;grid-template-columns:1fr 1fr;margin:20px 0}
+.control{grid-template-columns:1fr 1fr 1.15fr}
+label{display:block;font-weight:640}
+button,select{font:inherit;color:var(--ink);background:white;border:1px solid #92a6af;border-radius:9px;cursor:pointer;padding:8px 13px}
+button:hover,button[aria-pressed=true]{color:white;background:var(--ink);border-color:var(--ink)}
+input[type=range]{display:block;width:100%;margin:15px 0 7px;accent-color:var(--green)}
+select{display:block;width:100%;margin-top:9px;min-height:43px}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid #e49632;outline-offset:3px}
+output,.value,b{font-variant-numeric:tabular-nums}
+.value{font-size:clamp(1.75rem,3.6vw,2.62rem);font-weight:720;line-height:1.45}
+.blue{color:var(--blue)}.teal{color:var(--green)}
+.meter{height:11px;background:var(--soft);border-radius:6px;overflow:hidden;margin:8px 0 15px}
+.meter>i{display:block;height:100%;background:currentColor}
+.note{padding:14px 18px;border-left:4px solid var(--green);background:#e3eeeb;font-size:1rem;border-radius:0 8px 8px 0}
+h3+small{display:block}
+canvas{width:100%;height:auto;max-width:360px;image-rendering:auto;display:block;margin:14px auto;border-radius:7px}
+.bad{color:var(--rust)}.ok{color:var(--green)}
+.stat{border-top:1px solid var(--line);padding-top:12px;margin-top:10px}
+.flex{gap:8px}.row{justify-content:flex-start;gap:7px}
+.line{flex-wrap:nowrap}
+.pin{font-weight:720;font-size:1.18rem}
+a{color:var(--blue);text-underline-offset:.13em}
+footer{margin-top:35px}details{margin-top:14px;font-size:.95rem}summary{cursor:pointer;font-weight:650}
+@media(max-width:735px){body{padding:16px 16px 44px}.control,.split{grid-template-columns:1fr;gap:13px}.card{padding:16px}.intro{font-size:1.06rem}.num{margin-top:3px}header{gap:8px;font-size:.71rem}.note{padding:12px 14px}}
+@media print{button{display:none}.card,section{break-inside:avoid}body{background:white}}
+</style>
+</head>
+<body>
+<header><span>Neural DRM &nbsp; / &nbsp; 12.12.2026</span><button id="language" type="button"><span lang="en">Türkçe</span><span lang="tr">English</span></button></header>
+<main>
+<h1><span lang="tr">Haritayı bilmekle yolu bulmak aynı şey mi?</span><span lang="en">Knowing the map. Finding a way through.</span></h1>
+<p class="intro" lang="tr">Bir modelin doğru tahmin yapması ile oyuncunun hedefe varması iki ayrı başarı. İlk deneyde gözlemcinin ne öğrendiğine, ikincisinde oyuncunun nereye ulaşabildiğine bakıyoruz.</p>
+<p class="intro" lang="en">A correct prediction and a completed trip answer different questions. First see what an observer can learn. Then try to get a player to the goal.</p>
+<section>
+<div class="num">01 &nbsp; / &nbsp; <span lang="tr">GÖZLEMCİ</span><span lang="en">OBSERVER</span></div>
+<h2><span lang="tr">Aynı kareye tekrar gelirsek</span><span lang="en">Returning to the same tile</span></h2>
+<p lang="tr">Sistemin belirlediği gerçek etiket sekiz seçenekten biri ve hiç değişmiyor. Ekrandaki etiket bazen hatalı. Hata sabit kalırsa yanlış bir cevap bile kusursuz tahmin edilebilir.</p>
+<p lang="en">The underlying label is one of eight and stays the same. Sometimes the display is wrong. If the error persists, even a wrong answer can be perfectly predictable.</p>
+<div class="control card">
+<label><span lang="tr">Tek ziyarette doğruluk</span><span lang="en">Single-visit fidelity</span>
+<select id="law"><option value="A">A · 25%</option><option value="B">B · 50%</option><option value="Q95">Q95 · 95%</option></select></label>
+<label><span class="line"><span><span lang="tr">Ziyaret sayısı</span><span lang="en">Visits</span></span><output id="n">6</output></span><input id="visits" type="range" min="1" max="6" step="1" value="6"></label>
+<label><span class="line"><span><span lang="tr">Hatayı koruma</span><span lang="en">Retain error</span></span><output id="r">100%</output></span><input id="retain" type="range" min="0" max="7" step="1" value="7"></label>
+</div>
+<div class="row">
+<button type="button" id="fixed"><span lang="tr">Hata sabit</span><span lang="en">Keep it fixed</span></button>
+<button type="button" id="fresh"><span lang="tr">Her seferinde yenile</span><span lang="en">Redraw every time</span></button>
+<button type="button" id="quality"><span lang="tr">%95 doğruluğu dene</span><span lang="en">Try 95% fidelity</span></button>
+</div>
+<div class="split" aria-live="polite">
+<article class="card blue"><h3><span lang="tr">Gerçek etiketi bulma</span><span lang="en">Infer the underlying label</span></h3><div class="value" id="hidden"></div><div class="meter"><i id="hbar"></i></div><small lang="tr">Gözlemci, sistemin asıl cevabını kaç kez doğru bilir?</small><small lang="en">How often can the observer identify the intended answer?</small></article>
+<article class="card teal"><h3><span lang="tr">Sonraki ekranı bilme</span><span lang="en">Predict the next display</span></h3><div class="value" id="display"></div><div class="meter"><i id="dbar"></i></div><small lang="tr">Gözlemci, bir sonraki ziyarette ne görüneceğini kaç kez doğru bilir?</small><small lang="en">How often can the observer predict what will appear next?</small></article>
+</div>
+<div id="explain" class="note"></div>
+<p class="sub" lang="tr">Her iki oran da gözlemcinin ulaşabileceği en iyi tek tahmin başarısı. A ve B zorlayıcı örnekler. Değerler bütün olası gözlem dizileri üzerinden hesaplandı.</p>
+<p class="sub" lang="en">Both rates are the observer's optimal single-guess scores. A and B are stress cases. The calculation sums over every possible observation history.</p>
+</section>
+<section>
+<div class="num">02 &nbsp; / &nbsp; <span lang="tr">OYUNCU</span><span lang="en">PLAYER</span></div>
+<h2><span lang="tr">Aynı hatalar, farklı yollar</span><span lang="en">The same errors, different routes</span></h2>
+<p lang="tr">İki haritada da 1.955 açık kare var. Oyuncu yukarıdan başlayıp aynı sütunda 48 adım aşağıdaki hedefe gidiyor. Sağdaki haritada yan odanın bir kısmı geçitlere çevrildi. Oyuncu engelle karşılaşırsa yeniden yol arıyor, kapalı gösterilen karelere girmiyor.</p>
+<p lang="en">Both maps have 1,955 open tiles. The player starts at the top and aims for the same column 48 steps below. On the right, floor space has been moved from a side room to create extra links. After a collision the player replans, always respecting displayed closures.</p>
+<div class="card">
+<label><span class="line"><span><span lang="tr">Yanlış gösterilen kareler</span><span lang="en">Incorrectly displayed tiles</span></span><output id="rate"></output></span><input type="range" id="errors" min="0" max="410" value="205"></label>
+<div class="flex">
+<div class="row"><button type="button" data-count="0">0</button><button type="button" data-count="4">4</button><button type="button" data-count="5">5</button><button type="button" data-count="205">205</button></div>
+<button type="button" id="next"><span lang="tr">Yeni dağılım</span><span lang="en">Next draw</span> · <span id="rep"></span>/16</button>
+</div></div>
+<div class="split">
+<article class="card"><h3><span lang="tr">Tek yol</span><span lang="en">One route</span></h3><small><span lang="tr">47 zorunlu ara kare</span><span lang="en">47 required interior tiles</span></small><canvas id="left" width="512" height="512" role="img" aria-label="A"></canvas><div class="pin" id="leftStatus"></div></article>
+<article class="card"><h3><span lang="tr">Alternatif yollar</span><span lang="en">Many routes</span></h3><small><span lang="tr">Zorunlu ara kare yok</span><span lang="en">No required interior tile</span></small><canvas id="right" width="512" height="512" role="img" aria-label="B"></canvas><div class="pin" id="rightStatus"></div></article>
+</div>
+<p class="sub" lang="tr">Kırmızı kareler gerçekte açık olup kapalı gösterilen yerler. Yeşil çizgi, gerçekten açık ve açık gösterilen kareler arasındaki en kısa yolu gösterir. Görseller seçili tek denemeye ait.</p>
+<p class="sub" lang="en">Red tiles are open but displayed as closed. A green line marks the shortest route through tiles that are both open and displayed as open. Each board shows just the selected draw.</p>
+<div class="note" id="prob" aria-live="polite"></div>
+<div class="stat"><h3><span lang="tr">Deneyin tamamı · 205 yanlış kare</span><span lang="en">Full experiment · 205 incorrect tiles</span></h3>
+<p id="summary"></p>
+<p lang="tr">Bu oranlar yukarıdaki tek denemeden bağımsız. İki haritada da başlangıç ve hedef doğru, iki yöndeki hata sayıları eşit. Sınırsız tekrar var. Gerçek bir oyunun koruma düzeyi ölçülmedi.</p>
+<p lang="en">These rates are separate from the single example above. Endpoints are correct and both types of error are matched. Retries are unlimited. This experiment does not measure protection in a real game.</p>
+</div>
+<details><summary><span lang="tr">Dört ile beş kare neden önemli?</span><span lang="en">Why compare four tiles with five?</span></summary>
+<p lang="tr">Başlangıç ve hedef dışında 4.094 aday kare var. Hataları bu karelere eşit olasılıkla ve tekrarsız dağıtıyoruz. Tek rota için 47 ara karenin hiçbirine denk gelmemeleri gerekiyor. Dört hatada olasılık %95,485. Beş hatada %94,388. %95 koşulu tam bu arada değişiyor.</p>
+<p lang="en">There are 4,094 eligible tiles after excluding the endpoints. We draw uniformly without replacement. On the single route the errors must miss all 47 interior tiles. Four errors yield 95.485% and five yield 94.388%. This is where the 95% threshold changes.</p>
+</details>
+</section></main>
+<footer><a href="https://github.com/Blitz00X/neural-drm/tree/main/studies/revisits"><span lang="tr">İngilizce rapor, kod ve ölçümler</span><span lang="en">Report, code and measurements</span></a> · <span lang="tr">Çevrimdışı çalışır</span><span lang="en">Works offline</span></footer>
+<script>
+const DATA=DATA_PLACEHOLDER;
+const el=id=>document.getElementById(id);
+let tr=location.hash==='#tr'||(location.hash!=='#en'&&document.documentElement.lang==='tr'),draw=0;
+const format=(x,n=2)=>new Intl.NumberFormat(tr?'tr-TR':'en-US',{style:'percent',minimumFractionDigits:0,maximumFractionDigits:n}).format(x);
+const text=(id,s)=>{el(id).textContent=s};
+function observer(){
+ const rate=[0,.25,.5,.75,.9,.95,.99,1][+el('retain').value],visits=+el('visits').value;
+ const row=DATA.rows.find(x=>x[0]===el('law').value&&x[1]===rate&&x[2]===visits);
+ text('r',format(rate));text('n',visits);
+ text('hidden',format(row[5],3));text('display',format(row[6],3));
+ el('hbar').style.width=row[5]*100+'%';el('dbar').style.width=row[6]*100+'%';
+ let score=format(row[4],3);
+ text('explain',tr?'Yalnızca son görülen cevabı tekrar eden biri, sonraki ekranı '+score+' olasılıkla doğru bilir. Bunun için alttaki modeli öğrenmesi gerekmiyor.':'Repeating the last answer already predicts the next display correctly '+score+' of the time. This requires no knowledge of the underlying model.');
+ el('fixed').setAttribute('aria-pressed',String(rate===1));el('fresh').setAttribute('aria-pressed',String(rate===0));
+}
+function path(open){
+ const end=3096,prev=new Int16Array(4096).fill(-1),queue=[24];prev[24]=24;
+ for(let i=0;i<queue.length;i++){
+  const v=queue[i];
+  if(v===end){let p=[v];while(p[p.length-1]!==24)p.push(prev[p[p.length-1]]);return p.reverse()}
+  const adj=[v-64,v%64?v-1:-1,v%64<63?v+1:-1,v+64];
+  for(const n of adj)if(n>=0&&n<4096&&open[n]&&prev[n]===-1){prev[n]=v;queue.push(n)}
+ }
+ return null
+}
+function paint(id,board,k){
+ const c=el(id).getContext('2d'),bad=new Set(board.ranks[draw].slice(0,k));
+ const open=Array.from(board.grid,(x,i)=>x==='1'&&!bad.has(i)),p=path(open);
+ const x=i=>(i%64)*8+4,y=i=>Math.floor(i/64)*8+4;
+ for(let i=0;i<4096;i++){c.fillStyle=board.grid[i]==='0'?'#e0e5e6':bad.has(i)?'#b13c27':'#748da2';c.fillRect(x(i)-4,y(i)-4,8,8)}
+ if(p)for(const pair of [['white',6],['#005342',3.5]]){
+  c.strokeStyle=pair[0];c.lineWidth=pair[1];c.beginPath();c.moveTo(x(p[0]),y(p[0]));for(const a of p)c.lineTo(x(a),y(a));c.stroke()
+ }
+ for(const v of [24,3096]){c.beginPath();c.arc(x(v),y(v),6,0,2*Math.PI);c.fillStyle='#112e43';c.fill();c.strokeStyle='white';c.lineWidth=2;c.stroke()}
+ const status=p?(tr?'Yol açık · '+(p.length-1)+' adım':'Route available · '+(p.length-1)+' steps'):(tr?'Bu denemede yol kapalı':'No route on this draw');
+ text(id+'Status',status);el(id+'Status').className='pin '+(p?'ok':'bad');el(id).setAttribute('aria-label',status);
+ if(k===205&&(p?p.length-1:-1)!==board.lengths[draw])throw Error('Board replay mismatch');
+}
+function player(){
+ const k=+el('errors').value;
+ text('rate',k+' / 4096  ·  '+format(k/4096));text('rep',draw+1);
+ paint('left',DATA.boards[0],k);paint('right',DATA.boards[1],k);
+ let chance=1;for(let i=0;i<47;i++)chance*=1-k/(4094-i);
+ text('prob',tr?'Bu hata sayısında, tek yolun açık kalma olasılığı bütün olası dağılımlar üzerinden '+format(chance,3)+'. Alternatif yollar olan haritada bu değer bir alt sınır.':'Averaged over all possible draws, the single route stays open with probability '+format(chance,3)+'. This is a lower bound for the layout with alternative routes.');
+ text('summary',tr?'64 rastgeleleştirme, 25 görev ve 16 dağılımda tek yolun başarı oranı '+format(DATA.scores.tree)+', alternatif yollarınki '+format(DATA.scores.full)+'.':'Across 64 randomizations, 25 trips and 16 draws, completion was '+format(DATA.scores.tree)+' with one route and '+format(DATA.scores.full)+' with alternatives.');
+ for(const b of document.querySelectorAll('[data-count]'))b.setAttribute('aria-pressed',String(+b.dataset.count===k));
+}
+function update(){document.documentElement.lang=tr?'tr':'en';observer();player()}
+el('language').onclick=()=>{tr=!tr;update()};
+for(const id of ['law','visits','retain'])el(id).oninput=observer;
+el('fixed').onclick=()=>{el('retain').value=7;observer()};el('fresh').onclick=()=>{el('retain').value=0;observer()};
+el('quality').onclick=()=>{el('law').value='Q95';observer()};
+el('errors').oninput=player;el('next').onclick=()=>{draw=(draw+1)%16;player()};
+for(const b of document.querySelectorAll('[data-count]'))b.onclick=()=>{el('errors').value=b.dataset.count;player()};
+update();
+</script></body></html>
