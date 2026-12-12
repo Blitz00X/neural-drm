@@ -60,7 +60,25 @@ def source():
                 for b in boards:
                     if b["name"] == r["layout"]:
                         assert b["lengths"][int(r["rep"])] == int(r["oracle"])
-    return dict(rows=rows, boards=boards, scores=scores)
+    budgets = []
+    with (OUT / "budget_sensitivity.csv").open() as f:
+        for r in csv.DictReader(f):
+            if r["source"] != "confirm":
+                continue
+            fields = [
+                "collisions",
+                "actions",
+                "full_clean",
+                "partial_clean",
+                "full_noisy",
+                "partial_noisy",
+                "mean",
+                "lo",
+                "hi",
+            ]
+            budgets.append([r["arm"]] + [round(float(r[k]), 12) for k in fields])
+    assert len(budgets) == 60
+    return dict(rows=rows, boards=boards, scores=scores, budgets=budgets)
 
 
 def render(lang="en"):

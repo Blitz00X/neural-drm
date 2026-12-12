@@ -123,6 +123,37 @@ footer{margin-top:35px}details{margin-top:14px;font-size:.95rem}summary{cursor:p
 <p lang="tr">Başlangıç ve hedef dışında 4.094 aday kare var. Hataları bu karelere eşit olasılıkla ve tekrarsız dağıtıyoruz. Tek rota için 47 ara karenin hiçbirine denk gelmemeleri gerekiyor. Dört hatada olasılık %95,485. Beş hatada %94,388. %95 koşulu tam bu arada değişiyor.</p>
 <p lang="en">There are 4,094 eligible tiles after excluding the endpoints. We draw uniformly without replacement. On the single route the errors must miss all 47 interior tiles. Four errors yield 95.485% and five yield 94.388%. This is where the 95% threshold changes.</p>
 </details>
+</section>
+<section>
+<div class="num">04 &nbsp; / &nbsp; <span lang="tr">AYNI GÖREV</span><span lang="en">ONE SHARED TASK</span></div>
+<h2><span lang="tr">Oyuncunun avantajı ne kadar değişti?</span><span lang="en">How much did the player's lead change?</span></h2>
+<p lang="tr">Şimdi 256 ayrı arazi ve 6.144 görevdeki ölçümlere geçiyoruz. Oyuncu bütün haritayı görüyor. Gözlemcinin sinir ağı haritanın dörtte birini görüp kalanının geçiş durumunu tahmin ediyor. İkisi aynı görevi aynı hareket kurallarıyla tamamlamaya çalışıyor.</p>
+<p lang="en">These measurements come from a separate set of 256 terrains and 6,144 trips. The player sees the whole map. The observer’s network sees a quarter and estimates passability elsewhere. They face the same goals and movement rules.</p>
+<div class="row">
+<button type="button" id="scattered"><span lang="tr">Dağınık hatalar</span><span lang="en">Scattered changes</span></button>
+<button type="button" id="clustered"><span lang="tr">Kümelenmiş hatalar</span><span lang="en">Clustered changes</span></button>
+</div>
+<div class="card split">
+<label><span lang="tr">İzin verilen çarpışma</span><span lang="en">Collisions allowed</span>
+<select id="hits"><option>0</option><option>1</option><option>2</option><option selected>3</option><option>5</option><option value="-1">∞</option></select></label>
+<label><span lang="tr">Toplam hareket hakkı</span><span lang="en">Total action limit</span>
+<select id="actions"><option>48</option><option>54</option><option selected>60</option><option>72</option><option value="-1">∞</option></select></label>
+</div>
+<div class="split">
+<article class="card"><h3><span lang="tr">Temiz harita</span><span lang="en">Clean map</span></h3>
+<div class="line"><span><span lang="tr">Oyuncu</span><span lang="en">Player</span></span><b id="cf"></b></div><div class="meter teal"><i id="cfBar"></i></div>
+<div class="line"><span><span lang="tr">Gözlemci</span><span lang="en">Observer</span></span><b id="cp"></b></div><div class="meter blue"><i id="cpBar"></i></div>
+<div class="stat line"><span><span lang="tr">Aradaki fark</span><span lang="en">Lead</span></span><b id="cg"></b></div>
+</article>
+<article class="card"><h3><span lang="tr">205 hatalı kare</span><span lang="en">205 altered cells</span></h3>
+<div class="line"><span><span lang="tr">Oyuncu</span><span lang="en">Player</span></span><b id="nf"></b></div><div class="meter teal"><i id="nfBar"></i></div>
+<div class="line"><span><span lang="tr">Gözlemci</span><span lang="en">Observer</span></span><b id="np"></b></div><div class="meter blue"><i id="npBar"></i></div>
+<div class="stat line"><span><span lang="tr">Aradaki fark</span><span lang="en">Lead</span></span><b id="ng"></b></div>
+</article>
+</div>
+<div class="note" aria-live="polite"><b id="net"></b><div id="uncertainty" class="sub"></div></div>
+<p class="sub" lang="tr">Hesap, hatalı haritadaki farktan temiz haritadaki farkı çıkarır. Bir çarpışma bir hareket harcar. Önce 60 hareketi sabit tutup çarpışma hakkını 3'ten 0'a indir. Sonra hata dağılımını değiştir. Bu deneyin yapay oyunculara ve seçilen modele bağlı olduğunu unutma.</p>
+<p class="sub" lang="en">Subtract the clean lead from the altered lead. A collision costs one action. Keep 60 actions and change the collision allowance from three to zero, then change the error pattern. These measurements depend on the simulated players and the model.</p>
 </section></main>
 <footer><a href="https://github.com/Blitz00X/neural-drm/tree/main/studies/revisits"><span lang="tr">İngilizce rapor, kod ve ölçümler</span><span lang="en">Report, code and measurements</span></a> · <span lang="tr">Çevrimdışı çalışır</span><span lang="en">Works offline</span></footer>
 <script>
@@ -184,7 +215,22 @@ function floorResult(){
  }
  text('sequence',(tr?'İkinci, üçüncü ve dördüncü ziyaretlerde doğru tahmin olasılıkları sırasıyla ':'Prediction accuracies on visits two, three and four are ')+[1-e/50,1-e/50,1-e/100].map(x=>format(x)).join(' · ')+'.');
 }
-function update(){document.documentElement.lang=tr?'tr':'en';observer();floorResult();player()}
+let arm='gate205';
+function budget(){
+ const v=DATA.budgets.find(x=>x[0]===arm&&x[1]===+el('hits').value&&x[2]===+el('actions').value);
+ const points=x=>new Intl.NumberFormat(tr?'tr-TR':'en-US',{minimumFractionDigits:2,maximumFractionDigits:2}).format(x*100);
+ for(const [i,key] of ['cf','cp','nf','np'].entries()){
+  text(key,format(v[3+i]));el(key+'Bar').style.width=v[3+i]*100+'%';
+ }
+ text('cg',points(v[3]-v[4])+(tr?' puan':' pp'));text('ng',points(v[5]-v[6])+(tr?' puan':' pp'));
+ const effect=(v[7]>0?'+':'')+points(v[7]);
+ text('net',tr?'Oyuncunun avantajındaki değişim '+effect+' yüzde puan.':'Change in the player’s lead is '+effect+' percentage points.');
+ text('uncertainty',(tr?'256 arazi üzerinden %95 aralık ':'95% interval over 256 worlds ')+points(v[8])+' – '+points(v[9])+(tr?' puan':' pp'));
+ el('scattered').setAttribute('aria-pressed',String(arm==='gate205'));el('clustered').setAttribute('aria-pressed',String(arm==='cluster205'));
+}
+el('scattered').onclick=()=>{arm='gate205';budget()};el('clustered').onclick=()=>{arm='cluster205';budget()};
+el('hits').oninput=budget;el('actions').oninput=budget;
+function update(){document.documentElement.lang=tr?'tr':'en';observer();floorResult();player();budget()}
 el('fidelity').oninput=floorResult;
 el('language').onclick=()=>{tr=!tr;update()};
 for(const id of ['law','visits','retain'])el(id).oninput=observer;

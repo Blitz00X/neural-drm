@@ -4,6 +4,9 @@
 
 - Published the six-phase decision study, including finite probability checks and two handwriting benchmarks.
 - Added a repeated-observation model, learned terrain, player navigation, replanning and matched-area controls.
+- Derived and checked finite-horizon prediction limits with integer certificates and a four-visit example.
+- Added 128 + 128 spatial error tests, a 96-world direct comparison and a 256-world replication with budget and policy controls.
+- Included one bilingual offline demonstration and a standalone verification command for the new study.
 - Preserved two separate future research questions with references, first tests and stop criteria in studies/RESUME.md.
 
 ## 12 December 2026 · Research checkpoint

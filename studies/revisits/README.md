@@ -1,6 +1,7 @@
 # Can the same world stay predictable for a player and difficult for an observer?
 
 **Neural DRM · Repeated observations · 12 December 2026**
+
 [Interactive example in English and Turkish](demo.html) · [Measurements](results) · [Reproduction](REPRODUCE.md) · [Prior six phases](../decision/README.md) · [Two parked directions](../RESUME.md)
 
 A player comes back to the same place. If the display repeats exactly, anyone who remembers the previous display can also predict it exactly. They might still be wrong about what the underlying model intended.
@@ -36,7 +37,7 @@ Allow any joint law of display errors. Keep a fixed hidden label and require at 
 
 [Four-visit proof, finite optimization and long-run entropy bound](LIMITS.md) · [Numerical certificates](results/finite_limits.csv)
 
-To try the controls offline, download [demo.html](demo.html) and open it in a browser. The language button switches between English and Turkish. It includes the first six visits of the example laws, the four-visit bound and the paired maps below.
+To try the controls offline, download [demo.html](demo.html) and open it in a browser. The language button switches between English and Turkish. It includes the first six visits of the example laws, the four-visit bound the paired maps below and the measured same-task budget grid.
 
 ## 2. A hidden label and a visible display can give opposite answers
 
@@ -131,9 +132,17 @@ To obtain at least 95% on a unique 48-step route under these assumptions, **four
 
 ## 5. Do the errors actually widen the player's lead?
 
-We gave both policies the same 48-step trips, the same movement feedback and a budget of 60 actions with up to three collisions. One saw the whole displayed grid. The other saw one quarter and predicted passability elsewhere. The initial full-minus-partial gap was already 8.20 points on clean maps. Adding 205 fixed gate changes widened it by 1.22 points in 96 worlds, with an interval spanning zero.
+The full player saw the whole displayed grid. A partial observer saw one quarter and trained a network to predict passability elsewhere. Both received the same 48-step trips, the same feedback and up to 60 actions with three collisions allowed.
 
-[Same-task results and controls](TASK.md)
+On 256 new worlds, the full player led by 7.36 points on clean maps and by 10.19 with scattered errors. Subtracting the existing lead gives **+2.83 percentage points**. When the first collision ended the trip, the same calculation gave **−7.18 points**. A five-neighbor control showed a much smaller change of +0.34 points with the original budget. Neither change applies to every policy.
+
+![Full-minus-partial changes with paired intervals in the study and its replication](task.png)
+
+[Full comparison, decision budgets and limitations](TASK.md) · [Initial protocol](SAME_TASK_PLAN.md) · [Independent replication](CONFIRM_PLAN.md)
+
+## Decision
+
+The most defensible result is a limit on predictability when a state is revisited. The route experiments also show exactly why raw label accuracy cannot tell us the cost of a distortion. A small change in the score gap under unequal observation does not establish a general protection mechanism. **Keep the mathematical question. Do not advance fixed display errors as a practical DRM proposal on this evidence.**
 
 ## Context and limitations
 

@@ -18,6 +18,7 @@ import exact
 import followups
 import local_summary
 import matched
+import policies
 import same_summary
 import sensitivity
 import summarize
@@ -42,6 +43,7 @@ BASE = [
     "task_maps",
     "task_worlds",
     "task_trials",
+    "orientation",
 ]
 REPLICATION = ["confirm_maps", "confirm_worlds", "confirm_trials"]
 
@@ -80,6 +82,7 @@ def summaries(root):
         same_summary.summarize(None, root)
         confirm_summary.summarize(None, root)
         sensitivity.analyze(root)
+        policies.summarize(root)
     outputs = sorted({p.name for p in root.iterdir()} - set(raw))
     for name in outputs:
         compare(root / name, OUT / name)

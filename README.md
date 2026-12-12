@@ -20,7 +20,9 @@ We also asked what display errors cost a player. In a controlled example two lay
 
 ![Matched routes and their completion rates](studies/revisits/routes.png)
 
-[Experiment and bounds](studies/revisits/README.md) · [Check the results](studies/revisits/REPRODUCE.md) · [Two directions to revisit later](studies/RESUME.md)
+**Did the changes make the same task harder for the observer?** On 256 independent synthetic terrains, the full player already had a 7.36-point lead over a neural observer that saw one quarter of the grid. With three collisions permitted, scattered changes increased that lead by 2.83 points. With no collisions permitted, they reduced it by 7.18. A five-neighbor predictor showed little change in the gap. These outcomes depend on the available observations, policy and budget.
+
+[Same-task replication](studies/revisits/TASK.md) · [Experiment and bounds](studies/revisits/README.md) · [Check the results](studies/revisits/REPRODUCE.md) · [Two directions to revisit later](studies/RESUME.md)
 
 ## What does a high score tell us?
 

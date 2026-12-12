@@ -14,7 +14,7 @@ export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1
 python -B verify.py --full
 ```
 
-The check works on the archived measurements in a temporary directory. It verifies integer likelihoods, exact four-visit inequalities, finite-horizon certificates, sampled path replays and every derived table. The optional `--full` also solves 28 small labeled linear programs. With PyTorch and g++ installed, add `--train` to refit the first world in each family. Use `--only-training` to repeat just those refits. Keep Python assertions enabled.
+The check works on the archived measurements in a temporary directory. A fresh environment with the three pinned packages is sufficient for the statistical and mathematical checks. It verifies integer likelihoods, exact four-visit inequalities, finite-horizon certificates, sampled path replays and every derived table. The optional `--full` also solves 28 small labeled linear programs. With PyTorch and g++ installed, add `--train` to refit the first world in each family. Use `--only-training` to repeat just those refits. Keep Python assertions enabled.
 
 ## Rebuild the experiments
 
@@ -33,7 +33,7 @@ python -B followups.py --routes "$work/feedback"
 python -B matched.py --out "$work/paired"
 ```
 
-The following follow-ups use different teacher seeds. The confirmation audit and pooled summary require the original same-task measurements.
+Install Matplotlib for the last command, which also renders the sensitivity figure. The following training follow-ups use different teacher seeds. The confirmation audit and pooled summary require the original same-task measurements.
 
 ```bash
 python -B spatial.py --out "$work/spatial"
@@ -45,6 +45,8 @@ python -B same_summary.py --task "$work/task"
 python -B confirm.py --audit --out "$work/audit"
 python -B confirm.py --out "$work/confirm"
 python -B confirm_summary.py --confirm "$work/confirm"
+python -B policies.py --out "$work/policies"
+python -B sensitivity.py
 ```
 
 The optional switch `--workers 2` can speed up the teacher experiments on a suitable CPU. The per-seed files are finalized atomically. If interrupted, resume from the first incomplete seed with `--first` or, for terrain.py, `--start`. The end seed is exclusive. Always combine the entire prespecified range.
@@ -62,3 +64,9 @@ To render the figures, install Matplotlib and run `python -B figures.py` and `py
 * The finite optimization uses integer primal and dual witnesses in [certificates.json.gz](results/certificates.json.gz). The checks recalculate scores from the masses. [LIMITS.md](LIMITS.md) describes the reduction and the separate entropy calculation.
 * [spatial.csv.gz](results/spatial.csv.gz) contains the globally matched counts. Local matching stores masks and the actual predictions per cell as digit strings. Read them as text. In [local_summary.csv](results/local_summary.csv), columns for wrong display, clean label and third label are conditional on an altered location. They are undefined on clean displays.
 * The same-task world records contain the 4,096 teacher categories. Observed and predicted passability arrays are 512 bytes encoded as hexadecimal strings, most significant bit first. Unpack with `check_paths.unpack`. The labels in the underlying grid and the binary passability maps are distinct. Each trip row stores the two path distances, collisions and successful moves before termination. A feedback or travel limit is applied to that trace. Failure categories first assign unreachable trips, then excess collisions and finally excess total actions.
+* The independent replication records have the same packed format. Its comparison table separates the independent sample from the combined sample. The budget grid uses −1 for an unlimited budget. The orientation study stores a bit set of 24 outcomes per field. Orientation 0 is the original ordering. Rotations and reflections are alternative tie choices on the same worlds.
+
+
+## Verification coverage
+
+The saved study has 20 raw tables, 27 rebuilt summary and bound tables, and five specialized probability, entropy and certificate files. The default check also compares the generated HTML against the committed version. Independent Python traversal checks 2,880 initial route conditions, 180 feedback trials, 56 mandatory counts, 180 matched-layout trials, 330 initial same-task outcomes and 288 replication outcomes. The complete replication and policy programs check their own invariants on every trip. Running the training replay checks selected seeds separately from recomputing all summaries. The study files were generated on CPU. Timing and equivalence across other PyTorch builds have not been evaluated.
