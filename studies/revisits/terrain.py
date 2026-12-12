@@ -28,7 +28,7 @@ def features(x):
 def train(x,dist,seed,steps,width,batch=None):
     torch.manual_seed(seed)
     model=nn.Sequential(nn.Linear(x.size(1),width),nn.SiLU(),
-                        nn.Linear(width,width),nn.SiLU(),nn.Linear(width,8))
+                        nn.Linear(width,width),nn.SiLU(),nn.Linear(width,dist.shape[1]))
     opt=torch.optim.AdamW(model.parameters(),lr=.003,weight_decay=.01)
     target=torch.tensor(dist,dtype=torch.float32)
     assert len(x)==len(target) and np.allclose(dist.sum(axis=1),1)
