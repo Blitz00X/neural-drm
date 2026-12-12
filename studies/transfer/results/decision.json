@@ -1,0 +1,28 @@
+{
+  "worlds": 48,
+  "raw_region_rows": 2880,
+  "first_metric": {
+    "model": "matern",
+    "layout": "cross",
+    "area": "BC",
+    "policy": "pool",
+    "ignore": 0.1037408689547623,
+    "fixed": 0.0010276463943396836,
+    "rotated": 0.11885110345749306,
+    "delta_mean": 0.11782345706315335,
+    "delta_lo": 0.10697958513249996,
+    "delta_hi": 0.12849394535922493,
+    "delta_positive": 48,
+    "gain_fixed_mean": 0.1027132225604226,
+    "gain_fixed_lo": 0.09373113191315648,
+    "gain_fixed_hi": 0.11250061506609815,
+    "gain_fixed_positive": 48,
+    "gain_rot_mean": -0.015110234502730755,
+    "gain_rot_lo": -0.026735872389459996,
+    "gain_rot_hi": -0.0038189446592496045,
+    "gain_rot_positive": 14
+  },
+  "current_D_success": 48,
+  "fixed_D_success": 48,
+  "decision": "STOP_AFFINE"
+}

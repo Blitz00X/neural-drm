@@ -1,5 +1,11 @@
 # Changelog
 
+## 12 December 2026 · Research checkpoint
+
+- Added the session, spatial transfer and hidden-information studies, including raw measurements and reproducible figures.
+- Corrected the interpretation of the December 2 within-patch result. The recorded scores are unchanged.
+- Preserved the November publication in PHASE0.md, NOTE.md and CLAIMS.md.
+
 ## 1.0.1 — 13 November 2026
 
 - Removed absolute local paths and internal shared-session references from repository history.

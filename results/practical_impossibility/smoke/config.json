@@ -1,0 +1,41 @@
+{
+  "profile": "practical_impossibility_smoke",
+  "seeds": [
+    0
+  ],
+  "n_ladder": [
+    100,
+    300,
+    1000
+  ],
+  "conditions": [
+    {
+      "id": "fixed_rough",
+      "key_mode": "fixed",
+      "octaves": 4
+    },
+    {
+      "id": "rotated_rough",
+      "key_mode": "rotated",
+      "octaves": 4
+    }
+  ],
+  "sessions": 2,
+  "n_features": 256,
+  "gamma_grid": [
+    1.0,
+    2.0,
+    4.0
+  ],
+  "lam_grid": [
+    1e-06,
+    0.001,
+    0.1,
+    1.0,
+    10.0,
+    100.0
+  ],
+  "test_size": 500,
+  "patch_size": 0.25,
+  "output": "results/practical_impossibility/smoke"
+}

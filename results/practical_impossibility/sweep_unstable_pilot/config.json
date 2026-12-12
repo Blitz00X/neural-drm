@@ -1,0 +1,50 @@
+{
+  "profile": "practical_impossibility_v1",
+  "world_family": "warp",
+  "seeds": [
+    0,
+    1,
+    2
+  ],
+  "n_ladder": [
+    100,
+    300,
+    1000,
+    3000,
+    10000
+  ],
+  "conditions": [
+    {
+      "id": "fixed_smooth",
+      "key_mode": "fixed",
+      "octaves": 2
+    },
+    {
+      "id": "fixed_rough",
+      "key_mode": "fixed",
+      "octaves": 3
+    },
+    {
+      "id": "rotated_smooth",
+      "key_mode": "rotated",
+      "octaves": 2
+    },
+    {
+      "id": "rotated_rough",
+      "key_mode": "rotated",
+      "octaves": 3
+    }
+  ],
+  "sessions": 3,
+  "n_features": 768,
+  "gamma_grid": [
+    1.0,
+    2.0,
+    4.0,
+    8.0
+  ],
+  "lam": 0.001,
+  "test_size": 2000,
+  "patch_size": 0.25,
+  "output": "results/practical_impossibility/sweep"
+}

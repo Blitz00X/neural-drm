@@ -1,145 +1,69 @@
-# Neural DRM — Phase 0
+# Neural DRM
 
-**Status: public research note, version 1.0.1 (13 November 2026). Not peer reviewed.**
+**Can a model imitate a world without learning what was hidden?**
 
-A small, pre-registered study of whether embedding a license check in the same
-learned representation as a task makes the check expensive to remove. The short
-answer, in this setup, is no: the attacker's cost tracked the learnability and
-compute cost of the underlying function, not the entanglement. This repository
-contains the code, the frozen verdict rules, every raw run (including failures),
-and the three verdicts.
+In one experiment, a model passed the prediction test on **all 512 maps** while learning **zero bits** about 16 hidden terrain details. When we made those same details larger, it passed on **none** of the maps. The model knew the underlying terrain in both cases.
 
-Read **[`NOTE.md`](NOTE.md)** first. It is the paper. `CLAIMS.md` traces every
-number in it back to a file in `results/` and marks the two claims that were
-dropped for lack of an artifact.
+This research began with a question about embedding license checks in neural networks. It now studies how observations, prior knowledge and the scoring rule affect what a model can reproduce.
 
-This is a toy procedural world, not a commercial DRM system, game engine, or
-renderer. Read `docs/negative-result.md` before citing any number.
+[Original paper](NOTE.md) · [Transfer experiments](studies/transfer/README.md) · [Information experiments](studies/information/README.md) · [Next experiment](#where-we-stopped)
 
-## What is here
+> **Reading the scores.** A pass means the **imitating model** succeeded. Higher counts mean easier imitation. All experiments use synthetic systems. The December studies use mathematical models of terrain, with no commercial game or deployed DRM involved.
 
-- **Decision experiment** (`VERDICT.md`, **CAPPED**): a key-gated world at width
-  256, three seeds. Arm A deletes the gate for free; B2 passes training
-  acceptance 3/3; gradient key recovery fails; fine-tuning opens five of six
-  keys in two seeds; a keyless student reaches high fidelity in 0.143 CPU-hours.
-  A privileged Hamming scan finds a secondary accepted region in one seed at
-  distance 50–53.
-- **Expansive cellular automaton** (`VERDICT_EXPANSIVE.md`, **POLYNOMIAL**): an
-  8×8 binary grid with a keyed k×k rule. At k=3 the rule is learned exactly at
-  n ≥ 10,000 and the horizon becomes irrelevant; at n = 3,000 one seed dies at
-  step 3 and two reach the full horizon. The k=4 precondition failed in
-  calibration (0.8849 < 0.99), so the exponential-in-T mechanism was not
-  isolated.
-- **Smooth tent map** (`VERDICT_TENT.md`, **INCONCLUSIVE**): a 16-bit fixed-point
-  keyed tent map. One-step RMSE is 4.0–4.6×10⁻³ and T95 is 6 in all nine runs;
-  the sample lever is flat at this resolution. The experiment cannot distinguish
-  a flat lever from a weak one.
+## What does a high score tell us?
 
-`docs/negative-result.md` is the one-page synthesis. `HANDOFF.md` records the
-state, environment, and resume protocol.
+Start with a known landscape. Divide a hidden patch into 16 cells and add a small hill or hollow to each. The model knows the base elevation and moisture, but it may be missing the sign of every change.
 
-## Quick start
+![At zero bits learned, passes fall from 512 to 0 as relief increases from 1% to 20%. With all 16 bits, every map passes.](figures/information.png)
 
-Python 3.10+ and PyTorch. The recorded decision run used Python 3.11.15 on CPU;
-no GPU was available. Exact versions are in `requirements.lock.txt` and
-`results/decision_cpu_v1/environment.json`.
+At 5% relief, knowing eight signs raised the pass count from **241 to 428** at the same observation budget. At 1%, the scoring rule could barely distinguish the models. A pass required both elevation R² ≥ 0.90 and at least 95% accuracy on four terrain classes.
 
-```bash
-python -m venv .venv
-. .venv/bin/activate
-python -m pip install -r requirements.txt
-python -m unittest discover -s tests
-```
+[How we counted bits](studies/information/README.md) · [512-map measurements](studies/information/results/confirmation.csv)
 
-## Reproduce
+## Why the placement of observations matters
 
-Every output path must be new: the runner refuses to overwrite an earlier run.
-Run from the repository root.
+We also tested a simpler world. A known terrain was rotated, scaled and shifted. The model saw one small patch and had to predict a distant one. Following three different paths gave it more useful evidence than sampling one path three times as densely.
 
-```bash
-# Decision experiment (CPU configuration; about 1.9 CPU-hours on six threads)
-python run_decision.py --config configs/decision_cpu.json \
-  --output results/reproduce_decision --phase all
+![On shared terrain, three paths with 100 total observations passed 93 of 96 trials. One path with 300 passed 71. On varied terrain, the counts were 87 and 71.](figures/paths.png)
 
-# Expansive cellular automaton (about 0.36 CPU-hours)
-python experiments/run_expansive.py --config configs/expansive.json
-python experiments/analyze_expansive.py
+The second comparison reuses the same paths and transformations with a different base terrain in each trial. We measured sample counts, not the travel cost of reaching those paths.
 
-# Smooth tent map (about 0.05 CPU-hours)
-python experiments/run_tent.py --config configs/tent.json
-python experiments/analyze_tent.py
-```
+[Study design and uncertainty](studies/transfer/README.md) · [Paired results](studies/transfer/results/coverage_paired.csv)
 
-The GPU configuration (`configs/decision.json`) is kept for a machine with a
-working driver; it was not run here. The CPU run is the recorded result.
+## How the evidence changed
 
-## Results at a glance
-
-| Experiment | Verdict | Decisive measurement |
+| Experiment | What we measured | What we learned |
 |---|---|---|
-| Decision, w = 256, c = 8, 3 seeds | CAPPED | Keyless student R² 0.993 / acc 0.967 in 0.143 CPU-h; fine-tune 5/6 keys at n = 10k; key recovery best 29/64 |
-| Expansive CA, k = 3 control, 3 seeds | POLYNOMIAL | One-step 1.000, T95 = 129 at n ≥ 10k; at n = 3k one seed T95 = 3 |
-| Tent map, 3 seeds | INCONCLUSIVE | RMSE 4.0–4.6×10⁻³, T95 = 6 in 9/9 runs |
+| [Learned license check](VERDICT.md) | A keyless student reached R² 0.9926 and 96.69% terrain accuracy. | The student received exact labels from the generator. This measured task learning under privileged supervision. |
+| [Cellular automaton](VERDICT_EXPANSIVE.md) | The small rule survived 128 steps in all three runs at 10,000 samples. | The harder rule failed the one-step calibration. We could not isolate exponential growth in sample cost. |
+| [Tent map](VERDICT_TENT.md) | All nine main runs reached the error threshold at step six. | Increasing sample counts did not resolve the mechanism. The result remains inconclusive. |
+| [Session changes](VERDICT_PRACTICAL.md) | Both groups reached mean R² 0.9999 inside the observed patch at 10,000 samples per session. | The original test established local prediction only. |
+| [Unseen regions](studies/transfer/results/legacy.csv) | On identical observations, the generic model passed 0/18 region tests. The model given the terrain structure passed 18/18. | A failed learner alone cannot establish that a task is hard. |
+| [Hidden detail](studies/information/README.md) | A fixed amount of missing information produced very different scores. | Report what the model knows and what the task requires separately. |
 
-Total recorded compute: 2.32 CPU-hours; 0 GPU-hours.
+The [original Phase 0 guide](PHASE0.md) preserves the early experiments, run commands and publication context. The [claim ledger](CLAIMS.md) traces the November paper to its measurements.
 
-## Figures
+## Where we stopped
 
-- `figures/decision_hamming.png` — privileged Hamming scan. Seed 0 shows a
-  secondary accepted region at distance 50–53; seeds 1–2 are flat.
-- `figures/decision_finetune_vs_n.png` — worst-key fidelity versus fine-tune
-  sample budget.
-- `figures/decision_costs.png` — attacker cost for fine-tune, key recovery, and
-  distillation.
-- `figures/expansive_t95_vs_n.png` — CA survival horizon versus sample budget.
-- `figures/expansive_acc_vs_n.png` — CA one-step accuracy versus sample budget.
-- `figures/tent_t95_vs_n.png` — tent T95 versus sample budget.
-- `figures/tent_rmse_vs_n.png` — tent one-step RMSE versus sample budget.
+**12 December 2026 · Exploratory follow-up complete · No peer review**
 
-Missing measurements are labelled as missing in the figures; no curve is
-fabricated.
+We stopped pursuing simple terrain transformations as a protection mechanism. The latest experiment changed how large the hidden features were. That leaves a sharper question open.
 
-## What the results do and do not claim
+> If hidden information, physical magnitude, observation budget and task all stay fixed, can changing only the dependencies between features increase the minimum achievable prediction error?
 
-They claim, in this setup: a learned key gate is not a point; distillation set
-the bypass cost; a keyed discrete rule produced a learnability threshold; and a
-smooth keyed map was inconclusive at this resolution.
+The proposed next study would enumerate small systems, compare the best possible decisions under each observation and check that the fully informed baseline stays equally accurate. [Design notes and stopping criteria](studies/NEXT.md). No results for that study exist yet.
 
-They do not generalize to deployed DRM, to black-box models, or to entanglement
-in general, and they do not transfer to any commercial system. The scope is one
-toy world, one key per seed, three seeds, a 128-step horizon, and one width in
-the decision experiment.
+## Check the evidence
 
-## Verification
-
-`verify_claims.py` recomputes the aggregates, counts, ranges and ratios quoted
-in `NOTE.md` from the per-run JSON under `results/`. It does not retrain models.
+For the December studies, use Python 3.12 and a fresh virtual environment.
 
 ```bash
-python verify_claims.py .
+python -m pip install -r studies/transfer/requirements.txt
+OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 python -B studies/verify.py
 ```
 
-Its recorded output is `verify_claims.out.txt`.
+The check reruns the information experiments, reconstructs transfer results from the archived CSVs and replays one example per model family in a temporary directory. To redraw the figures, install Matplotlib and run `python studies/figures.py`.
 
-## License
+For the earlier PyTorch experiments, use the [Phase 0 instructions](PHASE0.md). Cite the [original publication](CITATION.cff) for Phase 0 and the exact commit for the December follow-up.
 
-- **Code**: MIT — see [`LICENSE`](LICENSE).
-- **Text, figures and results**: Creative Commons Attribution 4.0 International
-  (CC BY 4.0) — see [`LICENSE-CC-BY-4.0.txt`](LICENSE-CC-BY-4.0.txt).
-
-## DOI and citation
-
-No DOI is registered yet. Until one is assigned, cite the repository and the
-commit hash. A [`CITATION.cff`](CITATION.cff) is included.
-
-## Provenance
-
-- Hypothesis files and verdict rules were committed before the runs and were
-  not edited afterwards: `hypotheses.md`, `hypothesis.md`,
-  `hypothesis_tent.md`, `verdict_rules.md`, `kill_rule.md`, `kill_rule_tent.md`.
-- Failed, NaN, and partial runs are kept and counted; they are not deleted.
-- The decision run is CPU-only because the installed GPU driver failed at
-  kernel level; `results/decision_cpu_v1/environment.json` records
-  `cuda_available: false`.
-- The five-seed phase-0 cell and the three-seed decision run are different
-  experiments; do not pool them.
+[Code · MIT](LICENSE) · [Text, figures and results · CC BY 4.0](LICENSE-CC-BY-4.0.txt) · [Change history](CHANGELOG.md)
