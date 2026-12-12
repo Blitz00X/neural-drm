@@ -88,6 +88,10 @@ All identity replays matched the stored trip outcomes, and the alternative orien
 
 [Policy plan](POLICY_PLAN.md) · [Contrasts](results/orientation_effects.csv) · [All orders](results/orientation_means.csv)
 
+## Independent check
+
+A second path implementation using only the Python standard library replayed **46,080** stored full and binary outcomes. The two distances, collision count and movement count matched in every case. The replay checks the navigation procedure on the saved maps. Training reproduction is checked separately on selected worlds. [Replay code](audit_trips.py) · [Run instructions](REPRODUCE.md)
+
 ## What to take away
 
 A small gain in the full player's lead is measurable in this particular configuration. It depends on unequal input coverage, error geometry, the observer's learning rule and what a failed movement costs. This study establishes neither practical DRM nor a lower bound on the cost of imitating an entire system. It does indicate what a serious comparison has to hold fixed.

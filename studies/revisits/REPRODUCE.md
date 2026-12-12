@@ -16,6 +16,16 @@ python -B verify.py --full
 
 The check works on the archived measurements in a temporary directory. A fresh environment with the three pinned packages is sufficient for the statistical and mathematical checks. It verifies integer likelihoods, exact four-visit inequalities, finite-horizon certificates, sampled path replays and every derived table. The optional `--full` also solves 28 small labeled linear programs. With PyTorch and g++ installed, add `--train` to refit the first world in each family. Use `--only-training` to repeat just those refits. Keep Python assertions enabled.
 
+## Independently replay all 46,080 central trip outcomes
+
+The separate [standard-library audit](audit_trips.py) uses the saved true and estimated maps. It reconstructs all full and binary routes in the clean and scattered conditions on 96 worlds and all three conditions on 256 new worlds. It does not call the C++ simulation, SciPy or the study’s other path helpers.
+
+```bash
+python -I -B audit_trips.py --workers 2
+```
+
+It checks the first displayed distance, the true intersection distance, the collision count and the number of movements on every recorded trip, then checks all ten completion totals. This tests the navigation calculation given those estimates. Use the training option above to test the process that generated selected estimates.
+
 ## Rebuild the experiments
 
 Use a disposable copy of the study to avoid replacing the shipped measurements. The scripts write raw intermediate files to the indicated working directory and put final tables in `results/`. Install a CPU build of PyTorch for the neural scripts. A Linux C++17 compiler named `g++` is used only by the feedback simulations, where a small shared library is compiled in a temporary directory. Full training may take tens of minutes or more. Default seed ranges match the study.
