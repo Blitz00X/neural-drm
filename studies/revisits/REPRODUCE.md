@@ -11,11 +11,10 @@ python -m venv .venv
 . .venv/bin/activate
 python -m pip install -r requirements.txt
 export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1
-python -B verify_exact.py
-python -B check_paths.py
+python -B verify.py --full
 ```
 
-The first command after setup checks the finite model with integer weights, using translation symmetry to fix the first observation. The second uses an independent Python queue and connected components on deterministic subsets. It checks the original solver's necessary path conditions separately from the later solver's exact decisions.
+The check works on the archived measurements in a temporary directory. It verifies integer likelihoods, exact four-visit inequalities, finite-horizon certificates, sampled path replays and every derived table. The optional `--full` also solves 28 small labeled linear programs. With PyTorch and g++ installed, add `--train` to refit the first world in each family. Use `--only-training` to repeat just those refits. Keep Python assertions enabled.
 
 ## Rebuild the experiments
 
@@ -25,6 +24,7 @@ Use a disposable copy of the study to avoid replacing the shipped measurements. 
 work=$(mktemp -d)
 python -B exact.py
 python -B bounds.py
+python -B limits.py
 python -B terrain.py --out "$work/terrain"
 python -B navigation.py --out "$work/navigation"
 python -B summarize.py --terrain "$work/terrain" --nav "$work/navigation"
@@ -33,17 +33,23 @@ python -B followups.py --routes "$work/feedback"
 python -B matched.py --out "$work/paired"
 ```
 
-The following preplanned follow-ups use different teacher seeds. They can run independently once the numerical dependencies are installed.
+The following follow-ups use different teacher seeds. The confirmation audit and pooled summary require the original same-task measurements.
 
 ```bash
 python -B spatial.py --out "$work/spatial"
 python -B followups.py --spatial "$work/spatial"
+python -B local_match.py --out "$work/local"
+python -B local_summary.py --local "$work/local"
 python -B same_task.py --out "$work/task"
+python -B same_summary.py --task "$work/task"
+python -B confirm.py --audit --out "$work/audit"
+python -B confirm.py --out "$work/confirm"
+python -B confirm_summary.py --confirm "$work/confirm"
 ```
 
 The optional switch `--workers 2` can speed up the teacher experiments on a suitable CPU. The per-seed files are finalized atomically. If interrupted, resume from the first incomplete seed with `--first` or, for terrain.py, `--start`. The end seed is exclusive. Always combine the entire prespecified range.
 
-To render the figures, install Matplotlib and run `python -B figures.py`. To check earlier studies, use their own instructions in [decision](../decision/README.md) and the [repository guide](../../README.md).
+To render the figures, install Matplotlib and run `python -B figures.py` and `python -B additional_figures.py`. Build the offline example with `python -B demo.py`. For a Turkish starting view use `python -B demo.py --lang tr --out demo-tr.html`. To check earlier studies, use their own instructions in [decision](../decision/README.md) and the [repository guide](../../README.md).
 
 ## How to read the files
 
@@ -53,3 +59,6 @@ To render the figures, install Matplotlib and run `python -B figures.py`. To che
 * [boards.csv.gz](results/boards.csv.gz), [trips.csv.gz](results/trips.csv.gz) and [feedback.csv.gz](results/feedback.csv.gz) hold the later grids, missions and feedback trials. A negative first or oracle distance means no path. Hits include every blocked step. Moved counts actual movements, including travel before an abandoned attempt. The length design fixes the clean trip length. The pairs design keeps tree endpoints and allows length to shorten. The tree is shared by both designs.
 * [matched.csv.gz](results/matched.csv.gz) has one trip per row. The deterministic layout generator is in [matched.py](matched.py). The five layouts preserve connected open area. The two methods of pairing errors are separate analyses of the same base randomization. Never add them as independent worlds.
 * Tables ending in `_effects.csv` report differences of fractions. Multiply by 100 for percentage points. The columns positive and negative count signs across paired units. In summaries of a single rate they count worlds with positive or negative values, not change relative to another arm. The two independent samples in the terrain versus tree contrast are resampled separately.
+* The finite optimization uses integer primal and dual witnesses in [certificates.json.gz](results/certificates.json.gz). The checks recalculate scores from the masses. [LIMITS.md](LIMITS.md) describes the reduction and the separate entropy calculation.
+* [spatial.csv.gz](results/spatial.csv.gz) contains the globally matched counts. Local matching stores masks and the actual predictions per cell as digit strings. Read them as text. In [local_summary.csv](results/local_summary.csv), columns for wrong display, clean label and third label are conditional on an altered location. They are undefined on clean displays.
+* The same-task world records contain the 4,096 teacher categories. Observed and predicted passability arrays are 512 bytes encoded as hexadecimal strings, most significant bit first. Unpack with `check_paths.unpack`. The labels in the underlying grid and the binary passability maps are distinct. Each trip row stores the two path distances, collisions and successful moves before termination. A feedback or travel limit is applied to that trace. Failure categories first assign unreachable trips, then excess collisions and finally excess total actions.

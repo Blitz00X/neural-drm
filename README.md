@@ -12,7 +12,9 @@ This research began with a question about embedding license checks in neural net
 
 ## What if the player comes back?
 
-On an unchanged tile, the previous display is already a prediction. If the display repeats 99% of the time, someone who remembers it has a 99% baseline. That still leaves open how much they know about unseen places.
+On an unchanged tile, the previous display is already a prediction. If the display repeats 99% of the time, someone who remembers it has a 99% baseline.
+
+Even when errors can follow any schedule, a display that is at least 95% faithful at each visit lets the best observer average at least **91.67%** on the next three visits after the first. [Proof and exact limits](studies/revisits/LIMITS.md) · [Interactive English and Turkish example](studies/revisits/demo.html)
 
 We also asked what display errors cost a player. In a controlled example two layouts have the same number of open tiles, the same 48-step trips and the same counts of incorrect openings and closures. With replanning, one gives **8.79% completion** and the other **99.59%**. The difference is whether a valid detour exists.
 

@@ -47,7 +47,7 @@ def _value_noise(x, y, key, octaves, base_freq=2.0, salt=1):
     amp_sum = 0.0
     amp = 1.0
     for octave in range(octaves):
-        freq = base_freq * (2.0 ** octave)
+        freq = base_freq * (2.0**octave)
         gx = x * freq
         gy = y * freq
         ix = np.floor(gx).astype(np.int64)

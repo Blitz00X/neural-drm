@@ -22,7 +22,7 @@ section{margin-top:38px;border-top:1px solid var(--line);padding-top:30px}
 .num{font:750 .78rem system-ui;color:var(--green);letter-spacing:.12em;margin-bottom:10px}
 .card{background:white;border:1px solid var(--line);border-radius:16px;padding:22px}
 .split,.control{display:grid;gap:16px;grid-template-columns:1fr 1fr;margin:20px 0}
-.control{grid-template-columns:1fr 1fr 1.15fr}
+.control{grid-template-columns:1fr 1fr 1.15fr;column-gap:28px}
 label{display:block;font-weight:640}
 button,select{font:inherit;color:var(--ink);background:white;border:1px solid #92a6af;border-radius:9px;cursor:pointer;padding:8px 13px}
 button:hover,button[aria-pressed=true]{color:white;background:var(--ink);border-color:var(--ink)}
@@ -79,7 +79,25 @@ footer{margin-top:35px}details{margin-top:14px;font-size:.95rem}summary{cursor:p
 <p class="sub" lang="en">Both rates are the observer's optimal single-guess scores. A and B are stress cases. The calculation sums over every possible observation history.</p>
 </section>
 <section>
-<div class="num">02 &nbsp; / &nbsp; <span lang="tr">OYUNCU</span><span lang="en">PLAYER</span></div>
+<div class="num">02 &nbsp; / &nbsp; <span lang="tr">MATEMATİKSEL SINIR</span><span lang="en">PREDICTION FLOOR</span></div>
+<h2><span lang="tr">Hata zamanını istediğimiz gibi seçersek</span><span lang="en">What if we choose when the errors happen?</span></h2>
+<p lang="tr">Şimdi dört ziyaret düşün. İlkinde gözlemci ekrana bakıyor. Sonraki üçünde önce tahmin yapıyor, sonra cevabı görüyor. Sistem hataları birbirine bağlayabilir. Tek şart, gerçek etiketin aynı kalması ve her ziyaretin ayrı ayrı seçtiğimiz doğruluğu sağlaması.</p>
+<p lang="en">Consider four visits. On the first, the observer looks at the display. On each later visit they predict before looking. Errors can depend on each other. The underlying label stays fixed and each visit separately must meet the chosen fidelity.</p>
+<div class="card">
+<label><span class="line"><span><span lang="tr">Her ziyarette en az</span><span lang="en">Minimum fidelity on each visit</span></span><output id="floorF"></output></span>
+<input type="range" id="fidelity" min="80" max="100" value="95" step="1"></label>
+<div class="value blue" id="floorValue" aria-live="polite"></div>
+<p lang="tr">En iyi gözlemcinin üç tahmindeki ortalaması bu değerin altına inemez. Tek bir ziyarette daha düşük sonuç mümkün.</p>
+<p lang="en">An optimal observer's mean over three predictions cannot fall below this value. An individual visit can score lower.</p>
+<div class="stat"><b lang="tr">Tam bu sınıra ulaşan bir örnek</b><b lang="en">One example that reaches the limit</b></div>
+<p id="witness"></p>
+<div style="display:flex;gap:3px;height:15px;border-radius:5px;overflow:hidden" id="bands" aria-hidden="true"></div>
+<p class="sub" id="sequence" style="margin-top:12px"></p>
+</div>
+<p class="sub"><a href="https://github.com/Blitz00X/neural-drm/blob/main/studies/revisits/LIMITS.md"><span lang="tr">Kısa ispat ve daha uzun dizilerin hesabı</span><span lang="en">Proof and longer sequences</span></a></p>
+</section>
+<section>
+<div class="num">03 &nbsp; / &nbsp; <span lang="tr">OYUNCU</span><span lang="en">PLAYER</span></div>
 <h2><span lang="tr">Aynı hatalar, farklı yollar</span><span lang="en">The same errors, different routes</span></h2>
 <p lang="tr">İki haritada da 1.955 açık kare var. Oyuncu yukarıdan başlayıp aynı sütunda 48 adım aşağıdaki hedefe gidiyor. Sağdaki haritada yan odanın bir kısmı geçitlere çevrildi. Oyuncu engelle karşılaşırsa yeniden yol arıyor, kapalı gösterilen karelere girmiyor.</p>
 <p lang="en">Both maps have 1,955 open tiles. The player starts at the top and aims for the same column 48 steps below. On the right, floor space has been moved from a side room to create extra links. After a collision the player replans, always respecting displayed closures.</p>
@@ -155,7 +173,19 @@ function player(){
  text('summary',tr?'64 rastgeleleştirme, 25 görev ve 16 dağılımda tek yolun başarı oranı '+format(DATA.scores.tree)+', alternatif yollarınki '+format(DATA.scores.full)+'.':'Across 64 randomizations, 25 trips and 16 draws, completion was '+format(DATA.scores.tree)+' with one route and '+format(DATA.scores.full)+' with alternatives.');
  for(const b of document.querySelectorAll('[data-count]'))b.setAttribute('aria-pressed',String(+b.dataset.count===k));
 }
-function update(){document.documentElement.lang=tr?'tr':'en';observer();player()}
+function floorResult(){
+ const f=+el('fidelity').value,e=100-f;
+ text('floorF',format(f/100));text('floorValue',format(1-e/60,3));
+ text('witness',tr?'100 eşit olasılıklı durumda, '+(100-4*e)+' tanesinde ekran hep doğru. Kalan dört grubun her birinde '+e+' durum var. Her grup yalnızca kendi ziyaretinde yanlış cevap gösteriyor. Yanlış etiket diğer yedi seçenekten eşit olasılıkla seçiliyor.':'Out of 100 equally likely cases, '+(100-4*e)+' have no error. There are '+e+' cases in each of four groups, one for each visit. A group shows an error only on its assigned visit. The incorrect label is uniform over the other seven choices.');
+ const bands=el('bands');bands.replaceChildren();
+ for(const [i,count] of [100-4*e,e,e,e,e].entries()){
+  if(!count)continue;
+  const band=document.createElement('span');band.style.flex=String(count);band.style.background=['#007970','#be542f','#bd7e2f','#ad4762','#7e5697'][i];bands.appendChild(band);
+ }
+ text('sequence',(tr?'İkinci, üçüncü ve dördüncü ziyaretlerde doğru tahmin olasılıkları sırasıyla ':'Prediction accuracies on visits two, three and four are ')+[1-e/50,1-e/50,1-e/100].map(x=>format(x)).join(' · ')+'.');
+}
+function update(){document.documentElement.lang=tr?'tr':'en';observer();floorResult();player()}
+el('fidelity').oninput=floorResult;
 el('language').onclick=()=>{tr=!tr;update()};
 for(const id of ['law','visits','retain'])el(id).oninput=observer;
 el('fixed').onclick=()=>{el('retain').value=7;observer()};el('fresh').onclick=()=>{el('retain').value=0;observer()};

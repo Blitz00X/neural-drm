@@ -1,7 +1,7 @@
 # Can the same world stay predictable for a player and difficult for an observer?
 
 **Neural DRM · Repeated observations · 12 December 2026**
-[Measurements](results) · [Reproduction](REPRODUCE.md) · [Prior six phases](../decision/README.md) · [Two parked directions](../RESUME.md)
+[Interactive example in English and Turkish](demo.html) · [Measurements](results) · [Reproduction](REPRODUCE.md) · [Prior six phases](../decision/README.md) · [Two parked directions](../RESUME.md)
 
 A player comes back to the same place. If the display repeats exactly, anyone who remembers the previous display can also predict it exactly. They might still be wrong about what the underlying model intended.
 
@@ -27,6 +27,16 @@ $$
 If the intended label stays fixed and each display is at least 95% faithful, the two displays must agree at least 90% of the time. Disagreement requires at least one error. Adding the two error probabilities gives this bound without an independence assumption. If intended behavior changes with probability $u$, subtract at most another $u$ from the bound. When measured repeatability is 99%, the second inequality gives the stronger 99% floor directly.
 
 The argument applies to the **same recognized state and scoring rule**. A new coordinate, missing context or a different target changes the question. Remembering a label does not reconstruct a whole program. More generally, if two parties have identical observations, feedback, actions and costs, the best possible expected score for either is at least the score of any policy available to the other. An information advantage requires a difference in what the parties can use.
+
+### Even arbitrary error timing has a limit
+
+Allow any joint law of display errors. Keep a fixed hidden label and require at least 95% fidelity on each visit. The best observer must average **at least 91.67%** when predicting displays two, three and four. This value is attainable. With eight labels and eight total visits the minimum mean over the seven return visits is **92.895%**. These are average probabilities under the distribution, so an individual visit can score lower.
+
+![A four-visit distribution attaining the bound and finite optimization through eight visits](floor.png)
+
+[Four-visit proof, finite optimization and long-run entropy bound](LIMITS.md) · [Numerical certificates](results/finite_limits.csv)
+
+To try the controls offline, download [demo.html](demo.html) and open it in a browser. The language button switches between English and Turkish. It includes the first six visits of the example laws, the four-visit bound and the paired maps below.
 
 ## 2. A hidden label and a visible display can give opposite answers
 
@@ -62,6 +72,12 @@ We trained and froze a separate eight-category coordinate network on each of **6
 The neural model gained **2.69 percentage points** on neighboring cells after fresh versus fixed errors. The paired 95% interval across worlds was 2.11 to 3.30 points. The simpler neighbor average recovered much of this gap. The low distant scores already appear on clean terrain. They give no evidence of an effect caused by perturbation there.
 
 Changing the entire teacher also changes the task. On the 768 neighboring cells, training with a previous independent world's clean labels gave 13.93%, compared with 13.42% from its majority class and 91.33% after refitting to current clean observations. [Protocol](TERRAIN_PLAN.md) · [Means](results/terrain_summary.csv) · [Contrasts](results/terrain_effects.csv) · [Changed worlds](results/changed_worlds.csv)
+
+### What if the errors form a pattern?
+
+Two independent groups of 128 maps varied the locations and types of errors. In the stricter experiment we fixed the number of errors separately in both observed and unobserved cells. Among the **altered, unvisited** cells, the network predicted the wrong displayed label in 2.16% of cases with scattered random changes and 27.63% with clustered, spatially ordered changes. A single consistent kind of change in clusters reached 74.55%.
+
+[How to distinguish learning the terrain from learning its errors](SPATIAL.md)
 
 ## 4. What happens to the player?
 
@@ -112,6 +128,12 @@ $$
 On a unique 48-step path both sides equal **8.8174%** for 205 errors. For four mandatory tiles the ceiling is 81.4192%, close to the 81.06% observed with endpoint neighborhoods held fixed. With no mandatory tiles the upper bound can be loose because several errors together may cut every route.
 
 To obtain at least 95% on a unique 48-step route under these assumptions, **four errors** give 95.485% and **five** give 94.388%. The calculation applies to random gate changes, reliable endpoints and the specified policy. Correlated errors, presentation-only changes, different legal moves and new feedback need their own model. [Integer calculation](bounds.py) · [Thresholds and bounds](results/route_bounds.csv)
+
+## 5. Do the errors actually widen the player's lead?
+
+We gave both policies the same 48-step trips, the same movement feedback and a budget of 60 actions with up to three collisions. One saw the whole displayed grid. The other saw one quarter and predicted passability elsewhere. The initial full-minus-partial gap was already 8.20 points on clean maps. Adding 205 fixed gate changes widened it by 1.22 points in 96 worlds, with an interval spanning zero.
+
+[Same-task results and controls](TASK.md)
 
 ## Context and limitations
 
