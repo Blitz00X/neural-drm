@@ -19,6 +19,7 @@ import followups
 import local_summary
 import matched
 import same_summary
+import sensitivity
 import summarize
 import verify_exact
 import verify_limits
@@ -64,8 +65,8 @@ def sessions():
         assert np.isclose(row.stable_target_next_session, v.next_display)
 
 
-def summaries(root, replication):
-    raw = [name + ".csv.gz" for name in (BASE + (REPLICATION if replication else []))]
+def summaries(root):
+    raw = [name + ".csv.gz" for name in (BASE + REPLICATION)]
     for name in raw:
         shutil.copyfile(OUT / name, root / name)
     bounds.generate(root)
@@ -77,8 +78,8 @@ def summaries(root, replication):
         followups.spatial(None, root)
         local_summary.summarize(None, root)
         same_summary.summarize(None, root)
-        if replication:
-            confirm_summary.summarize(None, root)
+        confirm_summary.summarize(None, root)
+        sensitivity.analyze(root)
     outputs = sorted({p.name for p in root.iterdir()} - set(raw))
     for name in outputs:
         compare(root / name, OUT / name)
@@ -89,11 +90,7 @@ def summaries(root, replication):
         "entropy_limits.csv",
         "certificates.json.gz",
     }
-    expected = {
-        p.name
-        for p in OUT.iterdir()
-        if p.is_file() and (replication or not p.name.startswith("confirm_"))
-    }
+    expected = {p.name for p in OUT.iterdir() if p.is_file()}
     confirmed = set(raw) | set(outputs) | special
     assert expected == confirmed, expected ^ confirmed
     print(
@@ -105,7 +102,7 @@ def summaries(root, replication):
     )
 
 
-def selected_replay(root, replication):
+def selected_replay(root):
     import local_match
     import navigation
     import same_task
@@ -143,14 +140,13 @@ def selected_replay(root, replication):
     for name in ("local_predictions", "local_targets"):
         check(name, 6000, root / f"{name}_6000.csv")
     print("Replayed all same-task and local-control models for worlds 5000 and 6000.")
-    if replication:
-        import confirm
+    import confirm
 
-        confirm.previous(root)
-        confirm.run((7000, root))
-        for name in REPLICATION:
-            check(name, 7000, root / f"{name}_7000.csv")
-        print("Replayed independent world 7000.")
+    confirm.previous(root)
+    confirm.run((7000, root))
+    for name in REPLICATION:
+        check(name, 7000, root / f"{name}_7000.csv")
+    print("Replayed independent world 7000.")
 
 
 def main():
@@ -159,7 +155,6 @@ def main():
     p.add_argument("--train", action="store_true", help="retrain the first world of each family")
     p.add_argument("--only-training", action="store_true")
     args = p.parse_args()
-    replication = (OUT / "confirm_summary.csv").is_file()
     assert __debug__, "Do not run this check with Python optimizations enabled."
     with TemporaryDirectory() as temp:
         root = Path(temp)
@@ -171,11 +166,11 @@ def main():
             check_paths.check_feedback(OUT)
             check_paths.check_matched(OUT)
             check_paths.check_task(OUT)
-            summaries(root, replication)
+            summaries(root)
             assert demo.render() == (exact.HERE / "demo.html").read_text()
             print("Offline example matched 32 reference routes and the saved HTML.")
         if args.train or args.only_training:
-            selected_replay(root, replication)
+            selected_replay(root)
     print("All requested checks passed.")
 
 

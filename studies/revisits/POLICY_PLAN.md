@@ -1,0 +1,7 @@
+# Last policy checks
+
+Exploratory, after the 256-world primary result. The original short-path solver showed that one-shot results depend on how ties are resolved. Test whether the same concern applies to the measured change of the full player's lead. Test whether another already specified predictor shows the same effect.
+
+* Use the archived worlds and missions, with no new fitting of the two neural models. Reconstruct the same fixed five-neighbor passability baseline used in the 96-world study. Check all original 96 baseline maps against the saved versions before interpreting the 256 replication worlds. No choice among neighborhood sizes on these data.
+* Rotate and reflect each complete trip eight ways, including the identity, while keeping the search order fixed in the transformed coordinates. This changes which shortest path is taken when there are ties. The start, goal, true and estimated passability transform together. Use the same transformations in every condition. Each transformation must preserve intersection connectivity. In identity orientation each recorded outcome must agree with the original.
+* Keep the primary 60-action, 3-collision rule and report the no-collision and unlimited comparisons. Show both the original orientation and the within-world average of the eight symmetries. Retain every sign. Estimate paired world intervals and the range across the eight orientation means. These are additional analyses on the same worlds. They do not create independent evidence or replace the primary comparison.
