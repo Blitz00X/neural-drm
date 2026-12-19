@@ -169,3 +169,20 @@ The dyadic cells are finer near one. Store each atom as integer mass and integer
 \]
 
 At scale \(S=2^{84}\), rounding \(Sv\) down and squaring with downward rounding gives an error below two units for \(Sv^2\). In successive powers the error stays below two units by the recurrence \(E'\le E/9+2/3+1\). Each of 28 terms therefore loses at most five units. The remaining scaled series is at most \(2S(1/3)^{57}/[57(1-1/9)]<1\). The code permits 256 units, uses opposite bounds in the denominator when dividing by \(\ln 2\), and rounds the exported decimals outward. A separate high-precision check and exact finite distribution comparisons are in [the audit](certify_context.py).
+
+## Paying for precision at the same accuracy
+
+A natural comparison reveals the exact state periodically, once every \(h\) turns. Between revelations it uses all reports. The long-run accuracy is \((1+\sum_{k=1}^{h-1} S_k)/h\) and the average conditional information charge is \(H(Y_h\mid Y_0,D_{1:h})/h\). The initial phase can be randomized. The comparison uses the same state chain, report law and decision target. The adaptive policy is free to send a partial signal after any public observation.
+
+In the binary example with 5% reporting error and 1% turnover, a full update every three turns gives current-state accuracy \(59543/60000\) and next-report accuracy **93.42821%**. The information charge is about 0.01949535 bit per turn. An adaptive floor \(522310/657179\) delivers the very same two accuracies at about 0.01437082 bit per turn, a **26.29% reduction**. The public-only next-report score is about 92.86364%. This is a difference in conditional information under the model, with no allowance for packet size, computation or delay.
+
+The [matched comparison](results/context_matched.csv) includes all 30 combinations of six process settings and periods 2, 3, 4, 6 and 8. The program checks equality in two ways.
+
+* For 18 settings the selected threshold makes every disagreement reset the magnitude to the floor and every agreement leave the public update intact. Starting with confidence \(p=(1+\tau)/2\) after a reset, the unnormalized masses along a run of agreements advance by the matrix with rows \((d(1-q),dq)\) and \((eq,e(1-q))\). Sum its geometric series on the starting vector \((p,1-p)\), then divide the first component by the sum of the two components to obtain
+\[
+ s=\frac{(d+eq)p+dq(1-p)}{(d+2eq)p+(e+2dq)(1-p)}.
+\]
+Invert this expression and verify the required branch inequalities. This determines the threshold exactly.
+* For the other 12 settings, bisection finds floors with certified hit intervals below and above the target. Continuity ensures an equal-accuracy point in between. Monotonicity of the optimal rate bounds its information cost by those of the two enclosing floors. The two threshold columns indicate whether an exact fraction or a bracket was used.
+
+The stationary and periodic charges both use outward-rounded enclosures in this comparison. Savings are most pronounced among the tested settings when turnover is at or near the critical value and updates are sparse. This observation describes this panel, without claiming a universal numerical percentage.
