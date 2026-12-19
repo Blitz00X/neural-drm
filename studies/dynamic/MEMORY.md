@@ -126,3 +126,13 @@ Keep only the present report and one report \(h\) steps earlier. Conditional on 
 On an incorrect current report the older report supplies a correct candidate on its copy branch, improving on random filling by \((m-k)/(m-1)\). The uniform branch gives no gain. This comparison excludes intervening reports, unlike the window theorem above.
 
 At \(q=0\) the label is constant and an infinite sequence of informative reports identifies it almost surely. At full independent refresh \(q=(m-1)/m\) all earlier state information is irrelevant. Perfect reporting makes the current answer certain. At fully uninformative reporting \(e=(m-1)/m\) no history of reports teaches the state. These endpoints are outside the strict-comparison table.
+
+## Computed checks
+
+[The exact window table](results/memory_windows.csv) brackets the accuracy of the history observer between the window and the state observers. Each row sums over every report word, grouping equivalent continuations by their permutation symmetry. The program computes all hit probabilities as fractions, then prints decimals for readability. The column `width_exact` is \(S_h-A_h\), an upper bound on the value of reports older than the window. It equals the value of the old state over full history only in the last-report region. The entropy columns use floating-point arithmetic.
+
+For eight categories, \(e=.05\) and \(q=.01\), nine reports bound the next-report accuracy with full history between 92.98793398% and 92.98793873% (outward rounding). One report gives 89.3967%. The worst joint law with the same budgets in [the tracking analysis](TRACKING.md) gives 91.3333% with full history. The process assumptions therefore matter even after the observer receives the entire past.
+
+At the eight-category critical point \(q=133/2680\), the additional accuracy from knowing the old state is \((1/2680)(19/2680)^{h-1}\). At lag nine this is about \(2.38\times10^{-21}\) in probability, invisible in a subtraction of two ordinary double-precision scores near .95. Adding one older report instead of an exact state leaves the single-guess score unchanged, yet raises two-guess coverage from 95.7143% to 99.5259% at lag one.
+
+**A failed extension.** At high observation noise, a first disagreement can leave the earlier state relevant to a later disagreement. For two categories, \(e=.49\), \(q=.2499=q_*\), and \(h=2\), the first-disagreement term gives .06000099 while the true gain is .11510002. The summed word calculation supplies the counterexample. The strict-comparison table remains valid there.
