@@ -107,3 +107,65 @@ The optimal accuracy as a function of the multiplier is thus continuous. For any
 Finally, increasing the floor increases the stationary magnitude in increasing convex order. For a convex nondecreasing function on magnitudes, taking the absolute value with a floor gives an even convex function on signed beliefs, and the perspective argument shows that \(K\) preserves this property. Iterate from the same start and pass to stationarity. If two floors give the same mean magnitude, the lower floor's process must already have raw magnitudes at least as large as the higher floor almost surely. Indeed, applying the higher floor for just one step to the lower stationary law can only raise its mean, and the result is bounded above by the higher stationary mean in this order. Equality forces zero one-step increment. The invariant laws then coincide. Thus every threshold traces optimal points, including any flat portions of the parametrization. At the endpoint accuracy one use the perfect-revelation formula.
 
 For a next-label or next-report target, multiply the achievable excess accuracy by \(a\) or \(ac\) respectively. This rescaling applies to signals about the current or earlier states without access to future innovations.
+
+## The cost of the first small improvement
+
+Let \(R(s)\) be the minimum sustainable information rate for accuracy \(s\), and let \(s_0\) be the accuracy using only public reports. In the binary model write \(r\) for the positive fixed point of \(f_+\), the largest stationary magnitude from public reports. The relevant scale for small gains is the least possible confidence of an optimal public decision. For \(q>q_*\) put \(l=(c-ar)/(1-acr)>0\). Then
+
+\[
+ \lim_{\Delta\downarrow0}\frac{R(s_0+\Delta)}{\Delta}
+ =\begin{cases}
+ 0,&q\le q_*,\\
+ \log_2[(1+l)/(1-l)],&q>q_* .
+ \end{cases}
+\]
+
+At the boundary we can say more. With \(q=q_*=e(1-e)\), put \(\theta=q/a\) and \(\kappa=\log(a)/\log(\theta)\). For fixed \(0<e<1/2\),
+
+\[
+ \boxed{R(s_0+\Delta)=\Theta\!\left(\Delta^{(2+\kappa)/(1+\kappa)}\right)
+ \quad\text{as }\Delta\downarrow0.}
+\]
+
+The constants can depend on the process. This is a two-sided order of growth. It does not assert a limiting prefactor or a straight line over every finite plotting range.
+
+### Marginal cost
+
+For a stationary threshold \(\tau\), denote the magnitude just before the new signal by \(U\). The immediate gain is \(G=\mathbb E(\tau-U)_+/2\), and the rate is
+
+\[
+ \mathbb E\left[\{H_2(U)-H_2(\tau)\}\mathbf1_{U<\tau}\right],
+ \qquad H_2(x)=h_2((1+x)/2).
+\]
+
+The total gain in stationary accuracy is at least \(G\), since the higher floor's input law is larger in increasing convex order and the expected raw magnitude is the increasing convex function \(\max(c,ax)\). For \(q\ge q_*\) and \(\tau\le r\), the stationary law is supported on \([0,r]\), with \(ar\le c\). Then the raw mean is exactly \(c\), the total gain is \(G\), and \(s_0=1-e\).
+
+The signed public-only kernel has stationary support \([-r,r]\) when \(q\le q_*\). In fact its two increasing images cover that interval because \(ar\ge c\). Their probabilities are positive everywhere. In the coordinate \(\operatorname{atanh}(x)\) both maps have Lipschitz constant at most \(a\), since the transition is \(x\mapsto ax\) followed by a translation in that coordinate. Iterating inverse choices inside the interval and shrinking the resulting image intervals proves the support assertion. Thus every positive floor improves accuracy. Its rate divided by its immediate gain is at most \(\log_2[(1+\tau)/(1-\tau)]\) by differentiation of \(H_2\). Letting \(\tau\downarrow0\) proves the first line.
+
+For \(q>q_*\), all raw magnitudes on the stationary support are at least \(l\). Values approach \(l\) after long agreement runs followed by a disagreement, each such word having positive probability. A floor up to \(l\) leaves the public process unchanged. Every higher floor strictly increases accuracy by the increasing convex order argument. As \(\tau\downarrow l\), the derivative bound for the rate per immediate gain is squeezed between the log odds at \(l\) and at \(\tau\), proving the second line.
+
+### Critical scaling
+
+At \(q=q_*\) we have \(a=(1+c^2)/2\), \(r=c/a\), and \(f_+'(r)=q/a=\theta\). For floors below \(c\), an agreement cannot trigger a signal. Immediately after a disagreement the post-signal magnitude belongs to \([0,c]\). Write \(k\) for the number of agreements since the last disagreement, counting only steps before the new report. From any starting magnitude \(x\in[0,c]\),
+
+\[
+ r-f_+^k(x)\asymp\theta^k.
+\]
+
+Indeed the second fixed point of \(f_+\) is \(-1/c\). The ratio \((r-x)/(x+1/c)\) is multiplied by \(\theta\) on each agreement. The magnitude at the following disagreement is \((c-a f_+^k(x))/(1-ac f_+^k(x))\), also comparable to \(\theta^k\) with constants independent of the floor.
+
+The probability of at least \(k\) consecutive agreements immediately before the new report is comparable to \(a^k\). Each agreement probability is at most \(w_+(r)=a\). Starting anywhere in \([0,r]\), its relative shortfall after \(j\) agreements is bounded by a constant times \(\theta^j\). The product of the probability ratios is therefore bounded below by a positive constant uniformly in the run length. The chance of a subsequent disagreement is at least \(1-a>0\). An infinite preceding run has probability zero.
+
+Combining the two comparisons shows \(P(U\le x)\asymp x^\kappa\) for small \(x>0\), uniformly over small floors in stationarity. Restricting to \(U\le\tau/2\) gives a lower bound, and using \(U<\tau\) gives the corresponding upper bound. The gain is of order \(\tau^{1+\kappa}\), while the rate is of order \(\tau^{2+\kappa}\) by the quadratic expansion of binary entropy at one half. Elimination of \(\tau\) proves the exponent.
+
+## Computing stationary values with enclosures
+
+[The integer program](stationary.py) bounds the invariant magnitude law in increasing convex order. Begin with mass at the floor below and mass at one above. Apply the exact threshold kernel. At each step merge the lower distribution in each grid cell to its conditional mean. Spread each upper atom over its two enclosing endpoints with the same mean. Jensen's inequality and preservation of increasing convex order keep the exact invariant distribution between the two. Both the hit function and \(\Psi\) are convex and nondecreasing in magnitude, so the resulting two expectations enclose the stationary scores at **any** iteration count. These are deterministic bounds, independent of simulation uncertainty.
+
+The dyadic cells are finer near one. Store each atom as integer mass and integer first moment in common units. For rational inputs the update and both rounding operations use only integers. The entropy calculation encloses each logarithm too. After range reduction to \(1\le z\le2\), expand
+
+\[
+ \ln z=2\sum_{j\ge0}\frac{v^{2j+1}}{2j+1},\qquad v=(z-1)/(z+1)\le1/3.
+\]
+
+At scale \(S=2^{84}\), rounding \(Sv\) down and squaring with downward rounding gives an error below two units for \(Sv^2\). In successive powers the error stays below two units by the recurrence \(E'\le E/9+2/3+1\). Each of 28 terms therefore loses at most five units. The remaining scaled series is at most \(2S(1/3)^{57}/[57(1-1/9)]<1\). The code permits 256 units, uses opposite bounds in the denominator when dividing by \(\ln 2\), and rounds the exported decimals outward. A separate high-precision check and exact finite distribution comparisons are in [the audit](certify_context.py).
