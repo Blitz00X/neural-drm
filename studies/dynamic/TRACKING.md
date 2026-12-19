@@ -62,3 +62,83 @@ Even told the branch, the observer errs half the time on the fair branch. Repeat
 ### Numerical examples
 
 For \(e=.05\), the envelope at \(q=.001\) is .0605 (index 10), at \(q=.01\) it is .0866667 (index 3), and at \(q=.05\) it is .15 (indices 1 and 2). Under the middle budgets an informed binary observer must average at least 91.33% correct asymptotically. A single-step union bound only guarantees 89%. Neither number estimates the performance of a particular trained model.
+
+## A bound that does not grow with alphabet size
+
+For **any** finite \(m\ge2\), the same \(B(e,q)\) is an upper bound on the largest sustainable error. Consequently, whenever \(B(e,q)\le1/2\), the preceding construction is sharp on every such alphabet. This regime includes the low-error examples of this study. Beyond one half the binary construction alone gives no matching argument.
+
+Here is a proof with a finite-horizon cost. The line with \(j=1\) follows immediately from repeating the last report. Fix an integer \(j\ge2\) and abbreviate \(b=j+1\), \(a=b/(2j)\). Charge two integer units per disagreement and \(j\) per comparator change, multiplying by \(a\) at the end. These reproduce the coefficients \(\alpha_j,\beta_j\).
+
+### Accounting for the best reference path
+
+Keep the minimum past cost for each possible category at the current time, allowing a change into that category just before the current report. Subtract the global minimum. The resulting integer vector \(x\) has minimum zero and maximum at most \(j\). Initially it is zero. For report \(i\) form
+
+\[
+ z=x-2\mathbf e_i,\qquad c=2+\min z=\min(x_i,2),\qquad
+ x'_h=\min(j,z_h-\min z).
+\]
+
+Indeed, add two to every non-matching coordinate and allow a change from the cheapest coordinate for \(j\) units. The running minimum increases by \(c\). Thus \(\sum c\) is the minimum path cost in integer units. This recurrence is only an accounting device. It uses no access to the hidden categories.
+
+### Forecast and potential
+
+For any vector \(x\), choose the unique level \(\lambda\) so the positive parts \(w_h=(\lambda-x_h)_+\) sum to \(b\). Let \(K\) be the set of positive coordinates and \(k=|K|\). The prediction distribution on a normalized integer vector is
+
+\[
+ p_h=\begin{cases}(w_h-1/k)/j&h\in K,\\0&h\notin K.\end{cases}
+\]
+
+The smallest positive mass is at least \(1/k\), since \(k\lambda=b+\sum_{h\in K}x_h\) is integral. The probabilities sum to one. Define
+
+\[
+ F(x)=\tfrac12 b^2+\max_{u\ge0,\ \sum u_h=b}
+   \{-x\cdot u-\tfrac12\|u\|^2\}
+ =\tfrac12 b^2-x\cdot w-\tfrac12\|w\|^2 .
+\]
+
+The identity follows by completing the square or the optimality conditions. Adding a constant \(v\) to all coordinates subtracts \(bv\) from \(F\).
+
+For a normalized, clipped vector, write \(g\) for its second smallest entry, counting ties. Use a small correction
+
+\[
+ C(x)=\begin{cases}
+ (1-1/m)/2 &g=j,\\
+ 1/4 & g<j,\ k=2,\ j-g\text{ even},\\
+ 0 &\text{otherwise}.
+ \end{cases}
+ \qquad U(x)=\frac{F(x)-C(x)}{2j}.
+\]
+
+We prove the one-step bound
+
+\[
+ 1-p_i+U(x')-U(x)\le a c. \tag{1}
+\]
+
+For a nonnegative vector with minimum zero, \(F\ge0\) by putting all the mass at a minimum. If \(g=j\), the corrected potential is exactly zero. With two positive masses and even \(j-g\), the smaller mass is at least \(3/2\) when \(g<j\). The uncorrected value is \((b-g)^2/4\) there. Hence \(U\ge0\) always.
+
+### Proof of the step bound
+
+Let \(z^0=z-\min z\). If its second entry in sorted order is at most \(j-1\), its level is at most \(j\), since the two lowest coordinates already supply at least \(b\) at that level. Clipping above \(j\) leaves \(F\) unchanged. Otherwise clipping gives a vector with \(g'=j\), whose corrected value is zero. In all cases the quantity \(L=F(z^0)-2jU(x')\) is nonnegative. Translation of \(F\) makes (1) equivalent to
+
+\[
+ F(z)-F(x)+C(x)-L\le 2+2jp_i. \tag{2}
+\]
+
+Consider the path \(x-r\mathbf e_i\) for \(0\le r\le2\). Along it the derivative of \(F\) with respect to \(r\) is \(w_i\), directly from the unique maximizer. Once positive, \(w_i\) has slope \(1-1/k(r)\) between consecutive changes of the positive set. The level is nonincreasing so the other positive coordinates can only leave.
+
+* If \(i\in K\), integration gives \(F(z)-F(x)\le 2w_i+2(1-1/k)=2+2jp_i\).
+* If \(i\notin K\), the positive part starts at zero and its slope is at most one. The increase is at most two.
+
+This proves (2) for zero correction. If \(C=1/4\) in the second case of its definition, the two masses are half-integers with smaller mass at least \(3/2\). For \(i\in K\) the two remain positive during the entire move and the level drops by one. The new gap has the same parity as \(j\). Below \(j\) the same correction is paid at the end. If the gap reaches \(j\), the raw two-coordinate value is \(1/4\) and the clipped corrected value is zero. Thus \(L\ge1/4\) either way. For \(i\notin K\), its integer coordinate is at least half a unit above the half-integer level. The increase is at most \((3/2)^2/2=9/8\), leaving more than enough room for the correction.
+
+Finally, when \(g=j\), the rule forecasts the unique leader with certainty. A matching report costs zero and leaves the state unchanged. Another report costs two units. The next gap is \(j-2\), the two positive masses are \(j-1/2,3/2\), and the next corrected numerator is \(9/4-1/4=2\). Hence \(1+1/j=2a\) gives (1) with equality. This covers all cases.
+
+Summing (1) proves that for every sequence, the expected number of mistakes is at most
+
+\[
+ \min_{y_{1:T}}\{\alpha_j M(y)+\beta_j S(y)\}
+ + \frac{(j+1)^2}{4j}(1-1/m).
+\]
+
+The second term bounds \(U(0)\). Taking the reference to be the true sequence and averaging proves the claim. This proof does not assume a bound on the number of categories used by the reference, or independence of any of the reports.
