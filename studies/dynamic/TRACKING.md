@@ -88,7 +88,7 @@ For any vector \(x\), choose the unique level \(\lambda\) so the positive parts 
  p_h=\begin{cases}(w_h-1/k)/j&h\in K,\\0&h\notin K.\end{cases}
 \]
 
-The smallest positive mass is at least \(1/k\), since \(k\lambda=b+\sum_{h\in K}x_h\) is integral. The probabilities sum to one. Define
+The smallest positive \(w_h\) is at least \(1/k\), since \(k\lambda=b+\sum_{h\in K}x_h\) is integral. The probabilities sum to one. Define
 
 \[
  F(x)=\tfrac12 b^2+\max_{u\ge0,\ \sum u_h=b}
