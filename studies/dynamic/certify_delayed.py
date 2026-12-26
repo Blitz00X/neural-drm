@@ -90,7 +90,7 @@ def main():
         for L in range(1,5):
             model=DelayedPair(q,e,L)
             tv=compare_block(model)
-            assert tv>0
+            assert tv==4*model.q**2*(1-model.e)
             checked.append(dict(e=e,q=q,lag=L,equal_through=L+1,
                                 first_joint_difference=L+2,joint_tv=tv))
             for h,gain in model.curve():
